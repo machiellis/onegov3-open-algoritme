@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "naam": "Jan en Piet",
+    "doel": "Twee tegengestelde lezers: een burger die door een helder onderbouwd verhaal overtuigd wil worden en een burger die bezwaar wil maken."
+  },
+  "personas": [
+    {
+      "id": "jan",
+      "naam": "Jan",
+      "persoonlijkheid": "Jan houdt van details en wil graag overtuigd worden door een helder onderbouwd verhaal."
+    },
+    {
+      "id": "piet",
+      "naam": "Piet",
+      "persoonlijkheid": "Piet wil bezwaar maken en zoekt daarvoor aanknopingspunten."
+    }
+  ]
+}

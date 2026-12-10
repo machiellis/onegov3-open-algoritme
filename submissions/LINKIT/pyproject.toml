@@ -1,0 +1,37 @@
+[project]
+name = "burgersim"
+version = "0.1.0"
+description = "Test and improve the explanation in a government decision letter on a panel of simulated citizens, without changing its facts."
+license = "EUPL-1.2"
+license-files = ["LICENSE", "LICENSE-DOCS"]
+readme = "README.md"
+authors = [
+    { name = "Machiel Keizer-Groeneveld", email = "machiel.keizer-groeneveld@linkit.nl" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "azure-identity>=1.27.1",
+    "docx2txt>=0.9",
+    "pypdf>=7.3.1",
+    "reportlab>=5.1.3",
+    "streamlit>=1.68.0",
+    "tinytroupe",
+]
+
+[project.scripts]
+burgersim = "burgersim:main"
+burgersim-panel = "burgersim.panelfactory:main"
+burgersim-climb = "burgersim.hillclimb:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+tinytroupe = { git = "https://github.com/microsoft/TinyTroupe.git", rev = "main" }
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+    "watchdog>=7.1.1",
+]

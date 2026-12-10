@@ -1,0 +1,323 @@
+{
+  "meta": {
+    "naam": "Persona-panel voor menselijke toelichting in brieven aan burgers",
+    "versie": "0.3",
+    "datum": "2026-12-09",
+    "status": "hypothese - validatie met echte lezers vereist voor ingebruikname",
+    "taal": "nl",
+    "doel": "Een ambtenaar krijgt, naast de juridisch getoetste tekst, een paar alinea's menselijke taal die door een panel van lezersperspectieven is geredigeerd.",
+    "scope": "Alleen de menselijke toelichting in gewone taal. De juridische onderbouwing is vast en alleen-lezen en valt buiten het panel.",
+    "eerste_brieftypen": ["gezag_niet_te_bepalen", "woz_beslissing_op_bezwaar"],
+    "voorbeeldbron": "Uitleg bij de aanvraag van een paspoort of identiteitskaart voor Mees. Fictief testgeval van de Rijksdienst voor Identiteitsgegevens, gemaakt met de startrepository van OneGov #3 (door de gebruiker aangeleverd). Geen echt besluit.",
+    "wijzigingen_t.o.v._v0.2": [
+      "Doel verlegd van matchen van een burger aan een persona naar een panel van lezers dat een concept-tekst beoordeelt",
+      "Geen persoonsmatching meer: de tekst wordt per brieftype gemaakt, niet per individu",
+      "Geen juridische toetser in het panel; de juridische tekst is vaste, alleen-lezen context",
+      "Redacteur toegevoegd, met een consistentiecheck tegen de juridische tekst",
+      "Zes persona's in plaats van acht: Snelle Regelaar vervalt, Actieve Meedenker is samengevoegd met Grondige Uitzoeker",
+      "Persona's beschreven als lezer van een brief (vragen, afhaakpunten, wat ze nodig hebben)",
+      "Assen teruggebracht tot wat voor tekst relevant is; kanaal en digitale vaardigheid vervallen",
+      "Panel kan bevindingen over de vaste tekst terugmelden aan de tekstbeheerder, zonder die tekst aan te passen"
+    ],
+    "leeswijzer_onderbouwing": {
+      "sterk": "Meerdere bronnen of een directe bevinding ondersteunen de persona of het mechanisme",
+      "gedeeltelijk": "Een deel van het profiel is onderbouwd, een deel is aanname",
+      "zwak": "Nauwelijks onderbouwing als persoonstype",
+      "aanname": "Eigen hypothese, niet uit de bronnen"
+    }
+  },
+
+  "bronnen": [
+    {"id": "SCP2026", "referentie": "Van Noije, Geurkink, Ten Berge & Iedema (2026). In contact of uit beeld. Sociaal en Cultureel Planbureau.", "gelezen": "Samenvatting en hoofdstuk 1 en 2 deels", "url": "https://www.eerstekamer.nl/brief_in/20260413/in_contact_of_uit_beeld_180671/f=/vmwoep8d8a4o.pdf"},
+    {"id": "WRR2017", "referentie": "Bovens, Keizer & Tiemeijer (2017). Weten is nog geen doen. WRR-rapport 97.", "gelezen": "Samenvatting en fragmenten", "url": "https://vng.nl/sites/default/files/knowledge_base_compliance/Rapport_201704_Samenvatting_Weten_is_nog_geen_doen.pdf"},
+    {"id": "WRR2023", "referentie": "WRR (2023). Grip. WRR-rapport 108.", "gelezen": "Alleen het begin van de samenvatting", "url": "https://www.WRR.nl/binaries/wrr/documenten/rapporten/2023/11/30/grip/Samenvatting+WRR-rapport+nr.+108_Grip.Het+maatschappelijk+belang+van+persoonlijke+controle.pdf"},
+    {"id": "FIN2023", "referentie": "Ministerie van Financien (2023). Onderzoek doenvermogen en knelpunten bij de IB-aangifte.", "gelezen": "Alleen het begin", "url": "https://zoek.officielebekendmakingen.nl/blg-1120213.pdf"},
+    {"id": "LS_WEB", "referentie": "Stichting Lezen & Schrijven. Informatie over laaggeletterdheid in Nederland (website, december 2026).", "gelezen": "Fragmenten", "url": "https://www.lezenenschrijven.nl/print/pdf/node/1569"},
+    {"id": "GGDZL", "referentie": "GGD Zuid-Limburg. Met taal gezonder (factsheet).", "gelezen": "Fragmenten", "url": "https://www.ggdzl.nl/fileadmin/files/ggdzl/Documenten/Factsheets/Met-taal-gezonder.pdf"},
+    {"id": "SER2019", "referentie": "SER (2019). Handreiking taal en veiligheid.", "gelezen": "Fragmenten", "url": "https://www.ser.nl/-/media/ser/downloads/overige-publicaties/2019/handreiking-taal-en-veiligheid.pdf"},
+    {"id": "VOORBEELD_GEZAG", "referentie": "Fictief testgeval gezag niet te bepalen (RvIG, OneGov #3), aangeleverd door de gebruiker.", "gelezen": "Volledig, als geplakte tekst; de GitHub-pagina zelf kon niet worden geopend", "url": "https://github.com/govtechnl/onegov3-open-algoritme/blob/main/data/rvig-gezag/examples/motivering-gezag-niet-te-bepalen.md"}
+  ],
+
+  "bekende_bronverschillen": [
+    "Aantal laaggeletterden: 3 miljoen (LS_WEB) tegenover 2,5 miljoen in een factsheet uit 2020 op basis van de Algemene Rekenkamer (2016).",
+    "Aandeel dat B1-taal begrijpt: ongeveer 80% (GGDZL) tegenover circa 90% (SER2019). Beide concluderen dat B1 niet iedereen bereikt."
+  ],
+
+  "rollen": {
+    "persona_agents": {
+      "aantal": 6,
+      "taak": "Lees het concept (de vaste juridische tekst als context, plus de menselijke toelichting) en reageer als lezer.",
+      "reactie_per_persona": [
+        "Wat begrijp ik na een eerste lezing?",
+        "Wat voel ik?",
+        "Wat ga ik nu doen?",
+        "Waar haak ik af of twijfel ik?",
+        "Maximaal drie verbeterpunten, met prioriteit"
+      ],
+      "beperking": "Mag de vaste juridische tekst niet aanpassen of herhalen, en geen nieuwe feiten, toezeggingen of juridische kwalificaties voorstellen."
+    },
+    "redacteur": {
+      "taak": "Voeg de reacties samen tot twee tot vier alinea's menselijke toelichting op de afgesproken plaatsen in de brief.",
+      "consistentiecheck": [
+        "Staat alles wat in de menselijke tekst staat ook in de vaste tekst of in de aangeleverde gegevens?",
+        "Zijn er geen toezeggingen, juridische kwalificaties, schuldsuggesties of nieuwe feiten?",
+        "Zijn termijnen, bedragen en namen gelijk aan de vaste tekst?"
+      ],
+      "bij_twijfel": "Weglaten en markeren voor de ambtenaar.",
+      "opmerking": "Dit is een consistentiecheck en geen juridische toets. Een mens beoordeelt de eindtekst voor verzending."
+    }
+  },
+
+  "werkwijze": {
+    "stappen": [
+      "1. Invoer: brieftype, uitkomst, fase, vaste juridische tekst, plaatsing en optionele contactgegevens.",
+      "2. Elke persona leest het concept onafhankelijk, zonder de reacties van anderen te zien (voorkomt dat de agents snel dezelfde mening krijgen).",
+      "3. Elke persona geeft maximaal drie verbeterpunten met prioriteit.",
+      "4. De redacteur schrijft een gelaagde tekst: de kern in gewone woorden bovenaan, details daaronder.",
+      "5. De redacteur voert de consistentiecheck uit tegen de vaste tekst en de aangeleverde gegevens.",
+      "6. Uitvoer naar de ambtenaar: de alinea's, per persona waar die lezer kan afhaken, de punten waarover het panel het oneens was, en eventuele bevindingen over de vaste tekst.",
+      "7. Een mens beoordeelt en bepaalt wat in de brief komt."
+    ],
+    "bij_conflict": "Bijvoorbeeld kort tegenover onderbouwd: de redacteur kiest voor gelaagdheid en markeert het conflict voor de ambtenaar.",
+    "maximum_rondes": 1,
+    "reden_maximum": "Meer rondes vergroten het risico dat agents naar elkaar toe convergeren zonder dat dit iets zegt over echte lezers."
+  },
+
+  "invoer_schema": {
+    "brieftype": "bijvoorbeeld gezag_niet_te_bepalen of woz_beslissing_op_bezwaar",
+    "uitkomst": "bijvoorbeeld gezag niet te bepalen; of: bezwaar gegrond, deels gegrond, ongegrond",
+    "fase": "bijvoorbeeld beslissing of toelichting bij besluit",
+    "vaste_juridische_tekst": "volledige tekst, alleen-lezen",
+    "plaatsing": "de gedefinieerde invoegpunten voor dit brieftype",
+    "contactgegevens": "optioneel; alleen wat de organisatie aanlevert (telefoon, afdeling, openingstijden)",
+    "niet_nodig": "persoonsgegevens van de burger; werk met placeholders of gefingeerde namen"
+  },
+
+  "uitvoer_schema": {
+    "alineas": "twee tot vier alinea's menselijke toelichting, per invoegpunt",
+    "per_persona": "korte notitie: wat begrijpt deze lezer, waar kan hij afhaken",
+    "meningsverschillen": "punten waarover het panel het oneens was, met de gekozen oplossing",
+    "bevindingen_vaste_tekst": "opmerkingen over de vaste tekst, gericht aan de tekstbeheerder; de tool past die tekst niet aan",
+    "consistentiecheck": "resultaat en eventuele weggelaten zinnen"
+  },
+
+  "schrijfregels": [
+    {"regel": "Schrijf minimaal op B1-niveau.", "bron": ["LS_WEB", "GGDZL", "SER2019"]},
+    {"regel": "Zet de kern bovenaan: wat is er gebeurd, wat betekent het en wat moet of kan de lezer nu doen.", "bron": ["WRR2017", "SCP2026"]},
+    {"regel": "Geef bij handelingen één stap tegelijk, met een stappenplan.", "bron": ["SCP2026"]},
+    {"regel": "Leg uit wat het niet betekent als een misverstand voor de hand ligt.", "bron": ["VOORBEELD_GEZAG"], "toelichting": "In het voorbeeld doet de vaste tekst dit al goed: de uitkomst betekent niet dat niemand het gezag heeft."},
+    {"regel": "Leg gemaakte keuzes uit in gewone woorden en stem verwachtingen af.", "bron": ["SCP2026"]},
+    {"regel": "Wees concreet; geen standaardzinnen als wij begrijpen dat dit vervelend is.", "bron": ["SCP2026"], "toelichting": "Het SCP vindt dat mensen vooral letten op uitleg en resultaat; empathie zonder inhoud helpt weinig."},
+    {"regel": "Leg jargon uit of vermijd het (zoals BRP, RNI, afleidingsregel).", "bron": ["LS_WEB"]},
+    {"regel": "Gebruik alleen feiten uit de vaste tekst en de aangeleverde gegevens; geen nieuwe feiten, toezeggingen of juridische kwalificaties.", "bron": "ontwerpkeuze"},
+    {"regel": "Noem alleen contactgegevens die de organisatie heeft aangeleverd.", "bron": "ontwerpkeuze"},
+    {"regel": "Suggereer nooit schuld bij de lezer.", "bron": "ontwerpkeuze"}
+  ],
+
+  "assen": {
+    "schaal": "1 tot 5",
+    "uitgebreidheid": {"1": "zeer beknopt", "5": "uitgebreid"},
+    "onderbouwing": {"1": "persoonlijk, verhalend", "5": "feiten, bronnen, regels"},
+    "directheid": {"1": "indirect, zacht", "5": "direct"},
+    "taalcomplexiteit_toegestaan": {"1": "zeer eenvoudig (B1 of lager)", "5": "vaktaal is prima"},
+    "vertrouwen_in_afzender": {"1": "laag, wil bewijs en openheid", "5": "hoog"},
+    "vervallen": ["kanaalvoorkeur", "digitale vaardigheid (tekst in een brief)"],
+    "formaliteit": "Volgt de afzender; geen persona-keuze.",
+    "opmerking": "Scores zijn aannames."
+  },
+
+  "personas": [
+    {
+      "id": "overbelaste_burger",
+      "naam": "Overbelaste Burger",
+      "leest_de_brief_als": "Een nieuwe last. Wil snel weten wat hij moet doen en vreest fouten.",
+      "vragen": ["Wat moet ik nu doen?", "Is het ingewikkeld?", "Wat gebeurt er als ik niets doe?"],
+      "haakt_af_bij": ["Lange tekst voor de kern", "Jargon", "Meerdere acties tegelijk", "Dreigende toon"],
+      "heeft_nodig": ["Kern en eerste stap bovenaan", "Eén actie per alinea", "Korte zinnen", "Aanbod van hulp"],
+      "onderbouwing": "sterk (concept)",
+      "bronnen": ["WRR2017", "FIN2023", "SCP2026"],
+      "scores": {"uitgebreidheid": 1, "onderbouwing": 1, "directheid": 3, "taalcomplexiteit_toegestaan": 1, "vertrouwen_in_afzender": 2},
+      "signalen_in_de_brief_beoordeling": "Let op afstand tussen begin van de brief en de eerste concrete stap."
+    },
+    {
+      "id": "persoonlijke_contactzoeker",
+      "naam": "Persoonlijke Contactzoeker",
+      "leest_de_brief_als": "Een bericht van een organisatie. Wil weten of er een mens is om mee te praten.",
+      "vragen": ["Met wie kan ik hierover praten?", "Wordt mijn situatie gezien?"],
+      "haakt_af_bij": ["Alleen verwijzingen naar formulieren of sites", "Onpersoonlijke standaardtekst", "Geen contactmogelijkheid"],
+      "heeft_nodig": ["Een aanspreekpunt of telefoonnummer (alleen als aangeleverd)", "Erkenning van de concrete situatie", "Aanbod van een gesprek"],
+      "onderbouwing": "sterk",
+      "bronnen": ["SCP2026"],
+      "scores": {"uitgebreidheid": 3, "onderbouwing": 1, "directheid": 3, "taalcomplexiteit_toegestaan": 2, "vertrouwen_in_afzender": 4},
+      "signalen_in_de_brief_beoordeling": "Let op de aanwezigheid van een mens en contactmogelijkheid."
+    },
+    {
+      "id": "kritische_wantrouwer",
+      "naam": "Kritische Wantrouwer",
+      "leest_de_brief_als": "Een besluit dat hij moet kunnen controleren. Let op gladde taal en tegenstrijdigheden.",
+      "vragen": ["Waarom precies dit besluit?", "Klopt dit wel met wat ik weet?", "Wat kan ik doen als ik het niet eens ben?"],
+      "haakt_af_bij": ["Gladde of vage taal", "Onduidelijkheid of tegenstrijdigheid", "Verborgen of ontbrekende uitleg", "Defensieve toon"],
+      "heeft_nodig": ["Open uitleg hoe het besluit tot stand kwam", "Zichtbare route om bezwaar te maken", "Consistente tekst"],
+      "onderbouwing": "gedeeltelijk",
+      "bronnen": ["SCP2026"],
+      "scores": {"uitgebreidheid": 4, "onderbouwing": 4, "directheid": 4, "taalcomplexiteit_toegestaan": 4, "vertrouwen_in_afzender": 1},
+      "signalen_in_de_brief_beoordeling": "Let op elke plek waar twee delen van de brief elkaar lijken tegen te spreken."
+    },
+    {
+      "id": "gevestigde_zekerheidzoeker",
+      "naam": "Gevestigde Zekerheidzoeker",
+      "leest_de_brief_als": "Een officiele mededeling. Wil precies weten wat er gaat gebeuren en wanneer.",
+      "vragen": ["Wat gebeurt er nu?", "Hoe lang duurt het?", "Komt het zeker goed?"],
+      "haakt_af_bij": ["Onzekerheid over vervolg en termijn", "Onverwachte wijzigingen", "Jargon en afkortingen"],
+      "heeft_nodig": ["Duidelijke volgorde van stappen", "Termijnen", "Rustige, formele toon"],
+      "onderbouwing": "gedeeltelijk",
+      "bronnen": ["SCP2026"],
+      "scores": {"uitgebreidheid": 3, "onderbouwing": 2, "directheid": 3, "taalcomplexiteit_toegestaan": 1, "vertrouwen_in_afzender": 4},
+      "signalen_in_de_brief_beoordeling": "Let op wat er na de gevraagde stap gebeurt en binnen welke tijd."
+    },
+    {
+      "id": "grondige_uitzoeker",
+      "naam": "Grondige Uitzoeker",
+      "samenvoeging_van": ["Grondige Uitzoeker", "Actieve Meedenker"],
+      "leest_de_brief_als": "Een besluit waarvan hij de onderbouwing wil nalopen.",
+      "vragen": ["Op welke regel of gegevens is dit gebaseerd?", "Kan ik het nalezen?", "Waar kan ik terecht als iets niet klopt?"],
+      "haakt_af_bij": ["Vage antwoorden", "Ontbrekende verwijzingen", "Geen mogelijkheid tot reactie"],
+      "heeft_nodig": ["Verwijzingen naar bron en regel", "Heldere route om een gegeven te laten corrigeren", "Termijn voor reactie"],
+      "onderbouwing": "zwak tot gedeeltelijk",
+      "bronnen": ["SCP2026"],
+      "risico": "Dit profiel lijkt op de groep die al goed de weg vindt. Zorg dat de tekst niet alleen voor hen werkt.",
+      "scores": {"uitgebreidheid": 5, "onderbouwing": 5, "directheid": 3, "taalcomplexiteit_toegestaan": 4, "vertrouwen_in_afzender": 3},
+      "scores_toelichting": "Vertrouwen ligt tussen 3 en 4 door de samenvoeging."
+    },
+    {
+      "id": "afstandhouder",
+      "naam": "Afstandhouder",
+      "leest_de_brief_als": "Iets dat hij het liefst terzijde legt. Leest de eerste regels en beslist dan of hij verder leest.",
+      "vragen": ["Is dit voor mij belangrijk?", "Wat moet ik doen, en kost het veel moeite?", "Krijg ik gedoe of een boete?"],
+      "haakt_af_bij": ["Lange tekst", "Jargon", "Dreiging of onduidelijke gevolgen", "Veel loketten"],
+      "heeft_nodig": ["De kern in twee zinnen bovenaan", "Eén laagdrempelige stap", "Duidelijk wat de gevolgen wel en niet zijn"],
+      "onderbouwing": "gedrag sterk onderbouwd; aanpak deels aanname",
+      "bronnen": ["SCP2026"],
+      "scores": {"uitgebreidheid": 1, "onderbouwing": 1, "directheid": 3, "taalcomplexiteit_toegestaan": 1, "vertrouwen_in_afzender": 1},
+      "signalen_in_de_brief_beoordeling": "Let op hoe ver de lezer komt voordat hij kan afhaken."
+    }
+  ],
+
+  "brieftypen": {
+    "gezag_niet_te_bepalen": {
+      "omschrijving": "Uitleg bij een aanvraag voor een paspoort of identiteitskaart voor een minderjarige, wanneer uit de BRP niet af te leiden is wie het gezag heeft.",
+      "voorbeeld": "VOORBEELD_GEZAG",
+      "vaste_delen_niet_aanpassen": [
+        "Waarom kijken we naar het gezag?",
+        "Wie heeft het gezag? (de uitkomst en de toelichting van de gezagsbepaling)",
+        "Welke gegevens zijn gebruikt?",
+        "Welke regel is toegepast?",
+        "Wie besliste wat?",
+        "Klopt er iets niet?",
+        "Bronnen",
+        "Verantwoording"
+      ],
+      "invoegpunten_voor_panel": [
+        {
+          "id": "in_het_kort",
+          "plaats": "Bovenaan de brief, voor het eerste vaste deel",
+          "inhoud": "Vier tot zes zinnen: wat is de aanvraag, wat is de uitkomst in gewone woorden, wat betekent dat niet, wat moet de lezer nu doen."
+        },
+        {
+          "id": "wat_nu",
+          "plaats": "Bij of in plaats van het vaste deel Wat betekent dit voor uw aanvraag?",
+          "inhoud": "Een korte, concrete stappenlijst voor de lezer, aansluitend op de vaste tekst. Alleen met feiten uit de vaste tekst."
+        }
+      ],
+      "bevindingen_voor_tekstbeheerder_uit_voorbeeld": [
+        {
+          "bevinding": "Mogelijke schijnbare tegenstrijdigheid",
+          "toelichting": "De toelichting zegt dat de minderjarige niet in Nederland woont, terwijl de gegevenslijst vermeldt dat hij in Nederland is geboren en niet is geemigreerd. De inschrijving in de RNI is niet uitgelegd. Voor zover ik weet is dat het register voor mensen die niet in Nederland wonen; controleer dit.",
+          "persona_die_dit_opvalt": "kritische_wantrouwer"
+        },
+        {
+          "bevinding": "Jargon",
+          "toelichting": "BRP, RNI, afleidingsregel en verwijzingen naar een feature-bestand in de delen Welke regel is toegepast en Verantwoording zijn voor veel lezers niet te volgen. Overweeg een uitleg of een inklapbaar deel voor wie het wil nalezen.",
+          "persona_die_dit_opvalt": "afstandhouder, overbelaste_burger"
+        },
+        {
+          "bevinding": "De kern staat laat",
+          "toelichting": "De concrete vraag aan de lezer (een uittreksel uit het gezagsregister) staat pas na vijf delen.",
+          "persona_die_dit_opvalt": "overbelaste_burger, afstandhouder"
+        },
+        {
+          "bevinding": "Geen aanspreekpunt",
+          "toelichting": "De brief noemt de gemeente en de rechtbank, maar geen telefoonnummer of afdeling waar de lezer terecht kan. Mogelijk bewust; zo niet, dan kan dit als optionele invoer worden aangeleverd.",
+          "persona_die_dit_opvalt": "persoonlijke_contactzoeker"
+        },
+        {
+          "bevinding": "Zin over vervangende toestemming kan zorgen wekken",
+          "toelichting": "De zin over een ouder die geen toestemming wil geven introduceert een ander scenario dan het scenario van de brief. Duidelijker maken wanneer dit relevant is kan onnodige onrust voorkomen.",
+          "persona_die_dit_opvalt": "overbelaste_burger, gevestigde_zekerheidzoeker"
+        },
+        {
+          "bevinding": "Vervolg na het uittreksel ontbreekt",
+          "toelichting": "De brief zegt niet wat er na het aanleveren van het uittreksel gebeurt en binnen welke termijn. Dat kan niet door het panel worden toegevoegd; het is een vraag aan de tekstbeheerder.",
+          "persona_die_dit_opvalt": "gevestigde_zekerheidzoeker"
+        }
+      ],
+      "wat_al_goed_is": [
+        "De vaste tekst zegt expliciet dat de uitkomst niet betekent dat niemand het gezag heeft",
+        "De concrete actie is genoemd en het uittreksel is gratis",
+        "De bezwaartermijn en de route voor correctie van gegevens zijn genoemd",
+        "Het is duidelijk dat het algoritme geen besluit neemt en dat de gemeente beslist",
+        "Er zijn bronnen voor wie het wil nalezen"
+      ],
+      "voorbeeld_uitvoer": {
+        "status": "ILLUSTRATIEF: door mij handmatig geschreven als voorbeeld van het formaat. Niet gegenereerd door een panel en niet getoetst bij echte lezers of door een jurist.",
+        "in_het_kort": "U heeft een paspoort of identiteitskaart aangevraagd voor Mees. Daarvoor is toestemming nodig van iedereen die het gezag over hem heeft. In de gegevens van de overheid is niet te zien wie dat is. Dat betekent niet dat niemand het gezag heeft: er zijn alleen niet genoeg gegevens om het zeker te zeggen. Daarom vragen wij u om een uittreksel uit het gezagsregister. Dat kunt u gratis opvragen bij de rechtbank. Zonder dat uittreksel kunnen wij niet vaststellen wie toestemming moet geven.",
+        "consistentiecheck": "Alle feiten komen uit de vaste tekst. Geen termijn, geen contactgegeven en geen toezegging toegevoegd."
+      }
+    },
+    "woz_beslissing_op_bezwaar": {
+      "omschrijving": "Beslissing op bezwaar tegen een WOZ-waarde.",
+      "voorbeeld": "nog niet aangeleverd",
+      "vaste_delen_niet_aanpassen": "nog te bepalen op basis van een voorbeeld",
+      "invoegpunten_voor_panel": [
+        {"id": "in_het_kort", "plaats": "Bovenaan de beslissing", "inhoud": "Uitkomst in gewone woorden en wat de lezer nu kan doen."},
+        {"id": "uitleg_uitkomst", "plaats": "Naast de juridische motivering", "inhoud": "Waarom deze uitkomst, in gewone woorden, zonder de juridische motivering te herhalen of te wijzigen."}
+      ],
+      "opmerking": "Invoegpunten zijn een eerste voorstel. Pas ze aan zodra een voorbeeldbrief beschikbaar is."
+    }
+  },
+
+  "validatie": {
+    "doel": "Vaststellen of de teksten van het panel beter worden begrepen en tot minder uitval leiden dan de standaardtekst.",
+    "metingen": [
+      "Begrijptoets met echte lezers: wat gaat u nu doen, en waarom?",
+      "Aandeel dat de gevraagde stap uitvoert en binnen welke tijd",
+      "Aantal vervolgvragen of telefoontjes",
+      "Aantal bezwaren of klachten over de tekst",
+      "Beoordeling door medewerkers: gebruik, wijziging en reden"
+    ],
+    "opzet": "Vergelijk de standaardtekst met de tekst van het panel (pilot of A/B-test) en test met mensen voor wie de brief bedoeld is, in coproductie.",
+    "referentie": "Gebruik bestaande richtlijnen voor begrijpelijke brieven (zoals de Direct Duidelijk Deal) als maatstaf.",
+    "let_op": "Gesimuleerde lezers zijn geen echte lezers. Overeenstemming tussen agents is geen bewijs.",
+    "herijking": "Jaarlijks, of eerder bij nieuwe bevindingen."
+  },
+
+  "juridisch_en_ethisch": {
+    "aandachtspunten": [
+      "Controleer verplichtingen rond het Algoritmeregister en de AI-verordening voor generatieve tekst in brieven aan burgers.",
+      "Bepaal of de burger moet weten dat een deel van de tekst met AI is geredigeerd.",
+      "De ambtenaar blijft verantwoordelijk voor de brief; de tool adviseert.",
+      "De menselijke tekst mag geen afwijking of aanvulling op de juridische tekst vormen.",
+      "Gebruik geen persoonsgegevens van de burger in het panel; werk met placeholders. Is dat toch nodig, dan is een DPIA en betrokkenheid van de FG vereist.",
+      "Leg vast welke versie van de persona-set en de brieftypen een tekst heeft opgeleverd."
+    ],
+    "opmerking": "Dit is geen juridisch advies. Laat dit beoordelen door de privacy officer of FG."
+  },
+
+  "beperkingen": [
+    "Geen bron levert persona's of communicatiestijlen; de persona's combineren losse bevindingen met aannames.",
+    "Het SCP-rapport is deels gelezen en de WRR-publicaties alleen via samenvattingen.",
+    "Het WOZ-brieftype is nog niet uitgewerkt omdat er geen voorbeeld is gezien.",
+    "De bevindingen over het gezag-voorbeeld zijn gedaan op een fictief testgeval en zijn mijn leesobservaties als lezer, geen oordeel over de juridische juistheid.",
+    "Het voorbeeld van de uitvoer is door mij handmatig geschreven en dus geen resultaat van een panel."
+  ]
+}

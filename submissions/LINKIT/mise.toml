@@ -1,0 +1,9 @@
+[tools]
+python = "3.14"
+
+# Provider API keys go in mise.local.toml (not committed). Base URLs and models
+# are defined per provider in src/burgersim/providers.py.
+[env]
+# Azure Foundry v1 endpoint for Chat Completions. Login via Entra ID (az login),
+# so there is no key for it in mise.local.toml.
+AZURE_FOUNDRY_BASE_URL = "https://ai-squad-foundry-dev.services.ai.azure.com/openai/v1/"
