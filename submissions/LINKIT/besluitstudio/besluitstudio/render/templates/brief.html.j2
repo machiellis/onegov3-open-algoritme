@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="{{ taal }}" dir="{{ dir }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ t['brief.besluit'] }}</title>
+<link rel="stylesheet" href="/static/burger/style.css">
+<link rel="stylesheet" href="/static/themes/{{ thema.id }}.css">
+</head>
+<body>
+<main class="bureau">
+{#- The article is the letter itself; Mijn besluit lifts it out of this page and shows it as is. #}
+<article class="papier" data-huisstijl="{{ thema.id }}" data-paginatekst="{{ t['brief.pagina'] }}" lang="{{ taal }}" dir="{{ dir }}">
+<style>
+.bureau{padding:32px 24px 48px}
+.papier{width:var(--pagina-breedte,794px);max-width:none;margin:0 auto;color:#1b1f24;line-height:1.55}
+/* An A4 sheet (210 x 297), folded: white above the fold, a very light grey from the middle fading to white at the bottom.
+   papier.js moves what does not fit to the next sheet. */
+.papier .pagina{box-sizing:border-box;position:relative;aspect-ratio:210/297;overflow:hidden;display:flex;flex-direction:column;padding:0 72px 64px;margin:0 0 24px;
+  background:linear-gradient(to bottom,#fff 0,#fff 50%,#f8f8f8 50%,#fff 100%);box-shadow:0 1px 3px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.06)}
+.papier .pagina.volgende{padding-top:64px}
+.papier .pagina-inhoud{flex:1;min-height:0;overflow:hidden}
+.papier .volgende .pagina-inhoud > :first-child{margin-top:0}
+.papier .paginanummer{position:absolute;bottom:26px;inset-inline-end:72px;margin:0;font-size:.75rem;color:#56606d}
+/* The letterhead grows with the sheet (--schaal = sheet width / 794, set by papier.js). */
+.papier .merk{background:none;border:0;margin:0 0 44px;width:auto;font-size:calc(18.4px * var(--schaal,1))}
+.papier .merk-binnen{max-width:none;padding:calc(48px * var(--schaal,1)) 0 0;gap:calc(14px * var(--schaal,1))}
+.papier .merk img{width:calc(48px * var(--schaal,1));height:calc(48px * var(--schaal,1))}
+.papier[data-huisstijl="rijksdienst"] .merk-binnen{padding:0;grid-template-columns:1fr calc(44px * var(--schaal,1)) 1fr}
+.papier[data-huisstijl="rijksdienst"] .merk-lint{width:calc(44px * var(--schaal,1));height:calc(84px * var(--schaal,1))}
+.papier[data-huisstijl="rijksdienst"] .merk-naam{font-size:calc(16.8px * var(--schaal,1));padding:calc(26px * var(--schaal,1)) 0 0 calc(10px * var(--schaal,1))}
+.papier .brief-kop{display:flex;justify-content:space-between;gap:32px;margin-bottom:36px}
+.papier .venster{min-width:0;flex:1;max-width:22rem}
+.papier .venster p{margin:0}
+.papier .retour{font-size:.72rem;color:#56606d;border-bottom:1px solid #d8dde4;padding-bottom:4px;margin-bottom:10px !important}
+.papier .afzender{font-size:.85rem;color:#3d4550;text-align:end}
+.papier .kenmerken{display:grid;grid-template-columns:max-content 1fr;gap:2px 20px;font-size:.9rem;margin:0 0 32px}
+.papier .kenmerken dt{color:#56606d}
+.papier .kenmerken dd{margin:0}
+.papier .aanhef{margin-top:56px}
+.papier h1{font-size:1.35rem;margin:28px 0 10px}
+.papier h2{font-size:1.05rem;margin:24px 0 6px}
+.papier ul{padding-inline-start:1.2rem}
+.papier .kern{font-weight:600;font-size:1.05rem}
+.papier .bron{color:#56606d;font-size:.85rem}
+.papier .code{font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em;font-weight:700}
+.papier .qr-blok{display:flex;gap:20px;align-items:center;border:1px solid #d8dde4;padding:16px;margin:32px 0}
+.papier .qr-blok p{margin:0 0 4px}
+.papier a.qr{display:block;flex:none;line-height:0;cursor:pointer}
+.papier a.qr:focus-visible{outline:3px solid var(--focus,#ffbf47);outline-offset:3px}
+.papier .mock{background:#fff3c7;padding:.4rem .7rem;font-size:.85rem;margin:0 -72px 0;padding-inline:72px}
+@media (max-width:700px){.papier{width:auto}.papier .pagina{aspect-ratio:auto;padding:0 24px 40px}.papier .pagina.volgende{padding-top:40px}.papier .pagina-inhoud{overflow:visible}.papier .brief-kop{flex-direction:column}.papier .afzender{text-align:start}.papier .mock{margin:0 -24px;padding-inline:24px}}
+@media print{.bureau{padding:0}.papier .pagina{box-shadow:none;background:#fff;margin:0;break-after:page}.papier .mock{border:1px solid #999}}
+</style>
+<div class="pagina"><div class="pagina-inhoud">
+<p class="mock">{{ t['brief.voorbeeld'] }}</p>
+<header class="merk"><div class="merk-binnen"><img src="/static/themes/{{ thema.id }}.svg" alt=""><span class="merk-lint" aria-hidden="true"></span><span class="merk-naam">{{ afzender }}</span></div></header>
+<div class="brief-kop">
+<div class="venster">
+{% if thema.adres %}<p class="retour">{{ t['brief.retour'] }}: {{ afzender }}, {{ thema.adres | join(', ') }}</p>{% endif %}
+<p>{{ r.ontvanger }}{% for regel in r.adres %}<br>{{ regel }}{% endfor %}</p>
+</div>
+{% if thema.adres %}<p class="afzender">{{ afzender }}{% for regel in thema.adres %}<br>{{ regel }}{% endfor %}</p>{% endif %}
+</div>
+<dl class="kenmerken">
+{% if datum %}<dt>{{ t['brief.datum'] }}</dt><dd>{{ datum }}</dd>{% endif %}
+<dt>{{ t['brief.kenmerk'] }}</dt><dd>{{ r.scenario_id }}</dd>
+<dt>{{ t['brief.onderwerp'] }}</dt><dd>{{ t['brief.onderwerp_tekst'] }}</dd>
+</dl>
+<p class="aanhef">{{ t['brief.aanhef'].format(naam=r.ontvanger) }}</p>
+<h1>{{ t['brief.besluit'] }}</h1>
+{% if r.kernzin %}<p class="kern">{{ r.kernzin }}</p>{% endif %}
+{% if r.doorslaggevend %}
+<h2>{{ t['brief.waarom'] }}</h2>
+<ul>{% for f in r.doorslaggevend %}<li>{{ f.tekst }}: <strong>{{ f.weergave }}</strong> <span class="bron">({{ t['brief.bron'] }}: {{ f.bron.get('register', '') }})</span></li>{% endfor %}</ul>
+{% endif %}
+{% if r.overige_gegevens %}
+<h2>{{ t['brief.gegevens'] }}</h2>
+<ul>{% for f in r.overige_gegevens %}<li>{{ f.tekst }}: {{ f.weergave }}</li>{% endfor %}</ul>
+{% endif %}
+<h2>{{ t['brief.wat_doen'] }}</h2>
+<ul>
+{% for f in r.doorslaggevend if f.wat_als %}<li>{{ f.wat_als }}</li>{% endfor %}
+{#- A letter cannot be clicked: each action is a sentence (the profile's, or the standard one), not a button label. #}
+{% for a in r.acties if a.id != 'contact' %}<li>{{ a.brief or t.get('brief.actie.' ~ a.id, a.label) }}</li>{% endfor %}
+</ul>
+{% if termijn %}<p><strong>{{ termijn }}</strong></p>{% endif %}
+<div class="qr-blok">
+<a class="qr" href="{{ link }}&amp;weergave=besluit" aria-label="{{ t['brief.qr_label'] }}">{{ qr | safe }}</a>
+<div><p><strong>{{ t['brief.online'] }}</strong></p><p>{{ t['brief.qr'] }}</p>
+<p>{{ t['brief.controle'] }}: <span class="code">{{ code }}</span></p><p class="bron">{{ t['brief.controle_uitleg'] }}</p></div>
+</div>
+<h2>{{ t['brief.contact'] }}</h2>
+<ul>{% for c in r.contact %}<li>{{ c.wie }}{% if c.wanneer %} ({{ c.wanneer }}){% endif %}</li>{% endfor %}</ul>
+{% if r.hulp %}<p>{{ t['brief.hulp'] }}: {{ r.hulp | join(', ') }}</p>{% endif %}
+{% if r.algoritme.rol %}
+<h2>{{ t['brief.computer'] }}</h2>
+<p>{{ r.algoritme.rol }}</p>
+{% if r.algoritme.register_url %}<p><a href="{{ r.algoritme.register_url }}">{{ t['brief.register'] }}</a></p>{% endif %}
+{% endif %}
+<p>{{ t['brief.groet'] }}</p>
+<p>{{ afzender }}</p>
+</div></div>
+</article>
+</main>
+<script src="/static/burger/papier.js"></script>
+<script>
+pagineer(document.querySelector('.papier'));
+addEventListener('resize', () => pagineer(document.querySelector('.papier')));
+</script>
+</body>
+</html>

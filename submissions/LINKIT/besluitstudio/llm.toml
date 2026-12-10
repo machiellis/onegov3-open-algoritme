@@ -1,0 +1,43 @@
+# LLM providers (any OpenAI-compatible endpoint). Keys come from environment variables / a local .env, never from this file.
+# Override every role at once with BESLUITSTUDIO_LLM=<provider> or <provider>:<model>, e.g. BESLUITSTUDIO_LLM=ollama (laptop)
+
+[defaults]
+provider = "ollama-team"
+
+[providers.greenpt]
+base_url = "SET_FROM_docs.greenpt.ai"
+api_key_env = "GREENPT_API_KEY"
+mode = "JSON"
+default_model = "SET_FROM_docs.greenpt.ai"
+
+[providers.ollama]
+base_url = "http://localhost:11434/v1"
+api_key_env = ""
+mode = "MD_JSON"
+default_model = "qwen3.8:27b-mlx"
+
+# Team Ollama server on the LAN; its URL lives in .env (OLLAMA_TEAM_URL), not in this public file.
+[providers.ollama-team]
+base_url_env = "OLLAMA_TEAM_URL"
+api_key_env = ""
+mode = "MD_JSON"
+default_model = "qwen4:35b-a3b"
+
+[providers.vllm]
+base_url = "http://localhost:8000/v1"
+api_key_env = ""
+mode = "JSON"
+default_model = "Qwen/Qwen3-8B"
+
+[providers.openrouter]
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+mode = "TOOLS"
+default_model = "mistralai/mistral-small-3.2-24b-instruct"
+
+# role = "<provider>:<model>"
+[models]
+persona = "ollama-team:qwen4:35b-a3b"
+extractor = "ollama-team:qwen4:35b-a3b"
+suggester = "ollama-team:qwen4:35b-a3b"
+drafter = "ollama-team:qwen4:35b-a3b"

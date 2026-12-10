@@ -1,0 +1,794 @@
+{
+  "$defs": {
+    "Actie": {
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            }
+          ],
+          "title": "Label"
+        },
+        "brief": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Brief"
+        },
+        "route": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Route"
+        },
+        "standaard": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Standaard"
+        },
+        "termijn_stopt": {
+          "default": false,
+          "title": "Termijn Stopt",
+          "type": "boolean"
+        },
+        "accepteert": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Accepteert",
+          "type": "array"
+        },
+        "kanalen": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Kanalen",
+          "type": "array"
+        },
+        "vooringevuld": {
+          "default": false,
+          "title": "Vooringevuld",
+          "type": "boolean"
+        },
+        "anoniem": {
+          "default": false,
+          "title": "Anoniem",
+          "type": "boolean"
+        },
+        "bindend": {
+          "default": true,
+          "title": "Bindend",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "Actie",
+      "type": "object"
+    },
+    "Contact": {
+      "properties": {
+        "niveau": {
+          "title": "Niveau",
+          "type": "integer"
+        },
+        "wie": {
+          "title": "Wie",
+          "type": "string"
+        },
+        "kanalen": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Kanalen",
+          "type": "array"
+        },
+        "wanneer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wanneer"
+        }
+      },
+      "required": [
+        "niveau",
+        "wie"
+      ],
+      "title": "Contact",
+      "type": "object"
+    },
+    "ContactBlok": {
+      "properties": {
+        "niveaus": {
+          "items": {
+            "$ref": "#/$defs/Contact"
+          },
+          "title": "Niveaus",
+          "type": "array"
+        },
+        "hulp": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Hulp",
+          "type": "array"
+        },
+        "machtigen": {
+          "default": false,
+          "title": "Machtigen",
+          "type": "boolean"
+        }
+      },
+      "title": "ContactBlok",
+      "type": "object"
+    },
+    "FaseProfiel": {
+      "properties": {
+        "documenten": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Documenten",
+          "type": "array"
+        },
+        "kernzin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kernzin"
+        },
+        "acties": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Acties",
+          "type": "array"
+        },
+        "besluit_document": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Naam van het document met het besluit (voor bezwaar)",
+          "title": "Besluit Document"
+        },
+        "rollen": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Acties per rol: sleutel = begin van burgercontext.rol, waarde = acties",
+          "title": "Rollen",
+          "type": "object"
+        },
+        "termijn": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Termijn"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kernzin_per_rol": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              }
+            ]
+          },
+          "description": "Kernzin per rol (sleutel = begin van burgercontext.rol); anders kernzin",
+          "title": "Kernzin Per Rol",
+          "type": "object"
+        },
+        "inzage": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "const": "alle",
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Welke verwerkingsstappen van deze fase een rol ziet in 'wie gebruikte mijn gegevens'. Sleutel = begin van de rol, waarde = 'alle' of stapnummers. Leeg = iedereen ziet alles.",
+          "title": "Inzage"
+        }
+      },
+      "title": "FaseProfiel",
+      "type": "object"
+    },
+    "Gegeven": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            }
+          ],
+          "title": "Label"
+        },
+        "pad": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "title": "Pad"
+        },
+        "bron": {
+          "additionalProperties": true,
+          "title": "Bron",
+          "type": "object"
+        },
+        "doorslaggevend": {
+          "default": false,
+          "title": "Doorslaggevend",
+          "type": "boolean"
+        },
+        "acties": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Acties",
+          "type": "array"
+        },
+        "wat_als": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wat Als"
+        },
+        "regels": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/RegelLink"
+              }
+            ]
+          },
+          "title": "Regels",
+          "type": "array"
+        },
+        "herkomst": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Herkomst"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "pad"
+      ],
+      "title": "Gegeven",
+      "type": "object"
+    },
+    "Herkomst": {
+      "properties": {
+        "bron": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bron"
+        },
+        "pad": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pad"
+        },
+        "gegenereerd": {
+          "default": false,
+          "title": "Gegenereerd",
+          "type": "boolean"
+        },
+        "gecureerd": {
+          "default": false,
+          "title": "Gecureerd",
+          "type": "boolean"
+        },
+        "goedgekeurd_door": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Goedgekeurd Door"
+        }
+      },
+      "title": "Herkomst",
+      "type": "object"
+    },
+    "Presentatie": {
+      "properties": {
+        "talen": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Talen",
+          "type": "array"
+        },
+        "niveau": {
+          "default": "B1",
+          "title": "Niveau",
+          "type": "string"
+        },
+        "vormen": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Vormen",
+          "type": "array"
+        },
+        "huisstijl": {
+          "default": "neutraal",
+          "pattern": "^[a-z][a-z0-9-]{1,40}$",
+          "title": "Huisstijl",
+          "type": "string"
+        },
+        "adressen": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Adressen",
+          "type": "object"
+        }
+      },
+      "title": "Presentatie",
+      "type": "object"
+    },
+    "Referentie": {
+      "description": "A curated case whose facts are known to be right, with a general (not personal) outcome text.",
+      "properties": {
+        "scenario": {
+          "title": "Scenario",
+          "type": "string"
+        },
+        "uitkomst": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            }
+          ],
+          "title": "Uitkomst"
+        }
+      },
+      "required": [
+        "scenario",
+        "uitkomst"
+      ],
+      "title": "Referentie",
+      "type": "object"
+    },
+    "RegelLink": {
+      "description": "Links a fact to a rule in the scenario data. 'procedure': the rule only decides which route applies.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "soort": {
+          "default": "eis",
+          "enum": [
+            "eis",
+            "procedure"
+          ],
+          "title": "Soort",
+          "type": "string"
+        },
+        "uitleg": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Uitleg"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "RegelLink",
+      "type": "object"
+    },
+    "Termijn": {
+      "properties": {
+        "soort": {
+          "title": "Soort",
+          "type": "string"
+        },
+        "weken": {
+          "title": "Weken",
+          "type": "integer"
+        },
+        "vanaf": {
+          "default": "uitkomst.datum",
+          "title": "Vanaf",
+          "type": "string"
+        },
+        "wet": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wet"
+        }
+      },
+      "required": [
+        "soort",
+        "weken"
+      ],
+      "title": "Termijn",
+      "type": "object"
+    },
+    "Vooraf": {
+      "properties": {
+        "vragen": {
+          "items": {
+            "$ref": "#/$defs/VraagProfiel"
+          },
+          "title": "Vragen",
+          "type": "array"
+        },
+        "referenties": {
+          "items": {
+            "$ref": "#/$defs/Referentie"
+          },
+          "title": "Referenties",
+          "type": "array"
+        }
+      },
+      "title": "Vooraf",
+      "type": "object"
+    },
+    "VraagProfiel": {
+      "description": "One pre-check question, answered by the resident before applying.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "vraag": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            }
+          ],
+          "title": "Vraag"
+        },
+        "opties": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Opties",
+          "type": "array"
+        },
+        "gegeven_id": {
+          "title": "Gegeven Id",
+          "type": "string"
+        },
+        "ja_als": {
+          "default": "aanwezig",
+          "description": "aanwezig: the fact has a value; voor: the fact is a date before `grens`",
+          "enum": [
+            "aanwezig",
+            "voor"
+          ],
+          "title": "Ja Als",
+          "type": "string"
+        },
+        "grens": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grens"
+        }
+      },
+      "required": [
+        "id",
+        "vraag",
+        "gegeven_id"
+      ],
+      "title": "VraagProfiel",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema": {
+      "default": "besluitprofiel/1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "versie": {
+      "title": "Versie",
+      "type": "integer"
+    },
+    "status": {
+      "enum": [
+        "concept",
+        "goedgekeurd"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "domein": {
+      "default": "",
+      "title": "Domein",
+      "type": "string"
+    },
+    "scenarios": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Scenarios",
+      "type": "array"
+    },
+    "waarden": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        ]
+      },
+      "title": "Waarden",
+      "type": "object"
+    },
+    "bestuursorgaan": {
+      "default": "",
+      "title": "Bestuursorgaan",
+      "type": "string"
+    },
+    "algoritme": {
+      "additionalProperties": true,
+      "title": "Algoritme",
+      "type": "object"
+    },
+    "verantwoordelijk": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Verantwoordelijk",
+      "type": "array"
+    },
+    "fases": {
+      "additionalProperties": {
+        "$ref": "#/$defs/FaseProfiel"
+      },
+      "title": "Fases",
+      "type": "object"
+    },
+    "gegevens": {
+      "items": {
+        "$ref": "#/$defs/Gegeven"
+      },
+      "title": "Gegevens",
+      "type": "array"
+    },
+    "acties": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Actie"
+      },
+      "title": "Acties",
+      "type": "object"
+    },
+    "geschiedenis": {
+      "additionalProperties": true,
+      "title": "Geschiedenis",
+      "type": "object"
+    },
+    "contact": {
+      "$ref": "#/$defs/ContactBlok"
+    },
+    "presentatie": {
+      "$ref": "#/$defs/Presentatie"
+    },
+    "vooraf": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Vooraf"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "id",
+    "versie",
+    "status"
+  ],
+  "title": "Besluitprofiel",
+  "type": "object"
+}

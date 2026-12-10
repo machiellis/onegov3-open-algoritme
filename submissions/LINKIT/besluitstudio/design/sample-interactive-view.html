@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang='nl'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Mijn besluit</title>
+<style>
+:root{--fs:16px;--ink:#1b1f24;--muted:#56606d;--line:#d8dde4;--bg:#f5f6f8;--card:#fff;--blue:#1f5fbf;--blue-bg:#e9f0fc;--yellow:#7d5b00;--yellow-bg:#fff3c7;--green:#1b7442;--green-bg:#e2f3e9;--pink:#a8336a;--pink-bg:#fbe5ef;--purple:#6340b0;--purple-bg:#eee7fb;--red:#b3261e;--red-bg:#fde7e5}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.brand{display:flex;gap:10px;align-items:center}
+.logo{width:36px;height:36px;border-radius:8px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
+.brand small{display:block;color:var(--muted);font-size:.8rem}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select,input,textarea{font:inherit}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.btn:hover{background:#eef1f5}
+.btn:disabled{opacity:.7;cursor:default}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.small{padding:3px 9px;font-size:.85rem}
+.head{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px}
+.meta{color:var(--muted);font-size:.85rem;display:flex;gap:14px;flex-wrap:wrap}
+.headline{font-size:1.35rem;font-weight:700;margin:6px 0}
+.contrast{background:var(--blue-bg);border-left:4px solid var(--blue);padding:8px 12px;border-radius:6px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:2px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:600;background:#fff;color:var(--ink)}
+.tab .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle;background:var(--c)}
+.tab[aria-selected=true]{background:var(--c);border-color:var(--c);color:#fff}
+.tab[aria-selected=true] .dot{background:#fff}
+.badge{background:var(--red);color:#fff;border-radius:999px;font-size:.7rem;padding:0 6px;margin-left:6px}
+.panel{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;border-top:5px solid var(--c,var(--line))}
+.card h2{font-size:1.05rem;margin:0 0 8px}
+.muted{color:var(--muted)}
+.fact{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.fact .src{font-size:.8rem;color:var(--muted)}
+.fact > div{flex:1}
+.key{display:inline-block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:var(--blue-bg);color:var(--blue);padding:1px 6px;border-radius:4px;margin-right:6px}
+.form{background:var(--bg);border-radius:8px;padding:10px;margin-top:8px;display:grid;gap:8px}
+label{font-weight:600;font-size:.9rem}
+input[type=text],input[type=tel],textarea,select{width:100%;border:1px solid #b9c0ca;border-radius:6px;padding:7px 9px;background:#fff}
+textarea{min-height:70px}
+.ok{background:var(--green-bg);color:var(--green);border-radius:8px;padding:8px 12px;display:block}
+.err{background:var(--red-bg);color:var(--red);border-radius:8px;padding:8px 12px;display:block}
+.warn{background:var(--yellow-bg);color:var(--yellow);border-radius:8px;padding:8px 12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.hash{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;word-break:break-all;background:var(--bg);padding:6px 8px;border-radius:6px}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.1rem;letter-spacing:.06em;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:.8rem;color:var(--muted);border-top:0}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 14px 26px}
+.tl li:before{content:'';position:absolute;left:5px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--c2,#c5ccd5)}
+.tl li:after{content:'';position:absolute;left:10px;top:20px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child:after{display:none}
+.tl li.done{--c2:var(--green)}
+.tl li.now{--c2:var(--pink)}
+.tl li.next{color:var(--muted)}
+.countdown{font-size:2.4rem;font-weight:800;color:var(--green);line-height:1}
+.steps{margin:0;padding-left:20px}
+.steps li{margin-bottom:6px}
+.result{border-radius:10px;padding:12px 14px;font-weight:700;font-size:1.05rem}
+.r-joint{background:var(--green-bg);color:var(--green)}
+.r-sole{background:var(--blue-bg);color:var(--blue)}
+.r-unknown{background:var(--yellow-bg);color:var(--yellow)}
+.qq{border:0;padding:0;margin:0 0 12px}
+.qq legend{font-weight:600;padding:0}
+.radios{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.radios label{font-weight:400;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff;cursor:pointer}
+.radios input{margin-right:5px}
+.check{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:6px}
+summary{cursor:pointer;font-weight:600;margin-top:12px}
+.deadline{--dl:var(--green);--dlbg:var(--green-bg);background:var(--dlbg);border-left:6px solid var(--dl);border-radius:10px;padding:8px 14px;margin-bottom:12px}
+.d-soon{--dl:#a85f00;--dlbg:#fff1dc}
+.d-urgent,.d-over{--dl:var(--red);--dlbg:var(--red-bg)}
+.dl-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dl-text{flex:1;min-width:220px}
+.dl-text b{color:var(--dl)}
+.dl-pill{background:var(--dl);color:#fff;border-radius:999px;padding:2px 10px;font-weight:700;font-size:.9rem;white-space:nowrap}
+.dl-extra{margin-top:8px;font-size:.9rem}
+.dl-notes{margin:0 0 8px;padding-left:20px}
+.dl-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+details.more > summary{color:var(--blue)}
+.foot{color:var(--muted);font-size:.8rem;margin-top:14px;text-align:center}
+</style>
+</head>
+<body>
+<div id='app'></div>
+<script>
+function sha256(str){
+  const bytes=new TextEncoder().encode(str);
+  const K=[],H=[];let n=2,c=0;
+  const frac=x=>((x-Math.floor(x))*4294967296)|0;
+  while(c<64){let p=true;for(let d=2;d*d<=n;d++){if(n%d===0){p=false;break}}if(p){if(c<8)H[c]=frac(Math.pow(n,1/2));K[c]=frac(Math.pow(n,1/3));c++}n++}
+  const l=bytes.length,bl=((l+9+63)>>6)<<6;const m=new Uint8Array(bl);m.set(bytes);m[l]=0x80;
+  const dv=new DataView(m.buffer);const bits=l*8;dv.setUint32(bl-4,bits>>>0);dv.setUint32(bl-8,Math.floor(bits/4294967296));
+  const w=new Int32Array(64);
+  for(let i=0;i<bl;i+=64){
+    for(let t=0;t<16;t++)w[t]=dv.getInt32(i+t*4);
+    for(let t=16;t<64;t++){const x=w[t-15],y=w[t-2];const s0=((x>>>7)|(x<<25))^((x>>>18)|(x<<14))^(x>>>3);const s1=((y>>>17)|(y<<15))^((y>>>19)|(y<<13))^(y>>>10);w[t]=(w[t-16]+s0+w[t-7]+s1)|0}
+    let a=H[0],b=H[1],cc=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(let t=0;t<64;t++){const S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));const ch=(e&f)^(~e&g);const t1=(h+S1+ch+K[t]+w[t])|0;const S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));const mj=(a&b)^(a&cc)^(b&cc);const t2=(S0+mj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=cc;cc=b;b=a;a=(t1+t2)|0}
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+cc)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+const GEM=['Gemeente Voorbeeldstad, Burgerzaken','Municipality of Voorbeeldstad, Civil Affairs'];
+const RVIG=['Rijksdienst voor Identiteitsgegevens (RvIG)','National Office for Identity Data (RvIG)'];
+const PAS=['Gemeente Voorbeeldstad, team Paspoorten','Municipality of Voorbeeldstad, Passports team'];
+const FACTS=[
+ {id:'f2',key:true,nl:'De vader heeft Sam in België erkend (2019).',en:'The father recognised Sam in Belgium (2019).',src:'BRP',owner:GEM,date:'2026-12-02'},
+ {id:'f3',key:true,nl:'In de BRP staat niet wat België heeft vastgelegd over het gezag. In het Nederlandse gezagsregister staat ook niets over Sam.',en:'The BRP does not show what Belgium recorded about authority. The Dutch authority register has nothing about Sam either.',src:'BRP + gezagsregister',owner:RVIG,date:'2026-12-02'},
+ {id:'f6',key:true,nl:'We kregen geen antwoord op onze brief van 11 november 2026. Daarin vroegen we om bewijs over het gezag.',en:'We received no reply to our letter of 11 November 2026, which asked for proof of authority.',src:'Zaaksysteem gemeente',owner:PAS,date:'2026-11-26'},
+ {id:'f1',key:false,nl:'Sam is geboren op 3 maart 2019 in Antwerpen (België).',en:'Sam was born on 3 March 2019 in Antwerp (Belgium).',src:'BRP',owner:GEM,date:'2026-12-02'},
+ {id:'f4',key:false,nl:'U was bij de geboorte niet getrouwd en had geen geregistreerd partnerschap.',en:'At the birth you were not married and had no registered partnership.',src:'BRP',owner:GEM,date:'2026-12-02'},
+ {id:'f5',key:false,nl:'U staat in de BRP als moeder van Sam.',en:'The BRP lists you as Sam’s mother.',src:'BRP',owner:GEM,date:'2026-12-02'}
+];
+const REC={id:'VBS-2026-004812',type:'Awb 4:5',decided:'2026-12-02',outcome:'gezag niet te bepalen',rules:'gezag-demo 2026.11',register:'LARS 61781447'};
+function recordString(t){return JSON.stringify(Object.assign({},REC,{facts:FACTS.map(f=>({id:f.id,text:(t&&f.id==='f3')?'Gezamenlijk gezag staat in het gezagsregister.':f.nl,src:f.src,date:f.date}))}))}
+let H0,ROOT,PROOF,CODE;
+function buildLog(){
+  H0=sha256(recordString(false));
+  let level=[];for(let i=0;i<8;i++)level.push(i===4?H0:sha256('demo-besluit-'+(4808+i)));
+  const levels=[level];
+  while(level.length>1){const nx=[];for(let i=0;i<level.length;i+=2)nx.push(sha256(level[i]+level[i+1]));levels.push(nx);level=nx}
+  ROOT=level[0];PROOF=[];let idx=4;
+  for(let d=0;d<levels.length-1;d++){const sib=idx^1;PROOF.push({h:levels[d][sib],left:sib<idx});idx=idx>>1}
+  CODE=H0.slice(0,12).toUpperCase().match(/.{4}/g).join('-');
+}
+function verifyProof(leaf){let h=leaf;for(const p of PROOF)h=p.left?sha256(p.h+h):sha256(h+p.h);return h===ROOT}
+buildLog();
+const S={lang:'nl',size:1,tab:'understand',disputes:{},verifyInput:'',verifyResult:null,tamper:false,techOpen:false,unknown:{},notify:true,
+ info:{type:'proof',note:'',file:'',sent:null,err:''},bez:{facts:{},reason:'',sent:null,err:''},call:{phone:'',slot:'morning',sent:null,err:''},
+ helper:{who:'loket',code:null,until:null},paper:false,remind:false,icsMsg:'',dlOpen:false,bezOpen:false,open:{},newCount:0,speaking:false,speakMsg:'',sim:{married:'',court:'',rec:'',recDate:'',reg:'',proof:''},
+ timeline:[
+  {d:'2026-11-04',s:'done',nl:'Aanvraag paspoort voor Sam ontvangen',en:'Passport application for Sam received'},
+  {d:'2026-11-11',s:'done',nl:'Voorcontrole: we vroegen u om bewijs over het gezag, vóór 25 november',en:'Pre-check: we asked you for proof of authority, before 25 November'},
+  {d:'2026-12-02',s:'done',nl:'Besluit: we behandelen de aanvraag niet verder',en:'Decision: we will not process the application further'},
+  {d:'',s:'next',nl:'Volgende stap: u stuurt bewijs of maakt bezwaar, vóór 13 januari 2027',en:'Next step: you send proof or object, before 13 January 2027'}
+ ]};
+const L=(nl,en)=>S.lang==='nl'?nl:en;
+const esc=s=>String(s).replace(/[&<>']/g,c=>c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':'&#39;');
+const fmt=iso=>new Date(iso+'T12:00:00').toLocaleDateString(S.lang==='nl'?'nl-NL':'en-GB',{day:'numeric',month:'long',year:'numeric'});
+const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const DEADLINE='2027-01-13';
+function daysLeft(){return Math.max(0,Math.ceil((new Date(DEADLINE+'T23:59:59')-new Date())/86400000))}
+function daysLeftText(){const n=daysLeft();return n?L('nog '+n+' dagen',n+' days left'):L('termijn verlopen','deadline passed')}
+function fmtLong(iso){return new Date(iso+'T12:00:00').toLocaleDateString(S.lang==='nl'?'nl-NL':'en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function deadlineBox(){const n=daysLeft();const lvl=n===0?'over':n<=7?'urgent':n<=14?'soon':'ok';
+ return `<section class='deadline d-${lvl}' aria-label='${L('Uiterste datum om te reageren','Deadline to respond')}'><div class='dl-row'><span class='dl-text'>📅 ${n?L('Reageer uiterlijk op','Respond no later than'):L('De termijn is verlopen op','The deadline passed on')} <b>${fmtLong(DEADLINE)}</b></span>${n?`<span class='dl-pill'>${L('nog '+n+(n===1?' dag':' dagen'),n+(n===1?' day left':' days left'))}</span>`:''}<button class='btn small' data-a='dlMore' aria-expanded='${S.dlOpen}'>${S.dlOpen?L('Minder','Less'):L('Meer','More')}</button></div>
+${S.dlOpen?`<div class='dl-extra'><ul class='dl-notes'><li>${L('Online: vóór 24:00 uur. Per post: uiterlijk die dag op de post.','Online: before midnight. By post: posted on that day at the latest.')}</li><li>${L('Bellen of mailen stopt de termijn <b>niet</b>.','Calling or emailing does <b>not</b> stop the deadline.')}</li><li>${L('Te laat? Dan behandelen we uw bezwaar meestal niet meer. Een nieuwe aanvraag kan altijd.','Too late? Then we usually can no longer handle your objection. You can always apply again.')}</li></ul><div class='dl-tools'><button class='btn small' data-a='ics'>${L('Zet in mijn agenda','Add to my calendar')}</button><button class='btn small' data-a='remind' aria-pressed='${S.remind}'>${S.remind?L('🔔 Herinnering aan (6 en 11 jan.)','🔔 Reminder on (6 and 11 Jan)'):L('🔔 Herinner mij','🔔 Remind me')}</button>${S.icsMsg?`<span class='muted' role='status'>${S.icsMsg}</span>`:''}</div></div>`:''}</section>`}
+const ref=p=>p+'-'+(10000+Math.floor(Math.random()*90000));
+function curHash(){return S.tamper?sha256(recordString(true)):H0}
+function slotText(s){return s==='morning'?L('morgenochtend (9–12 uur)','tomorrow morning (9am–12pm)'):s==='afternoon'?L('morgenmiddag (13–17 uur)','tomorrow afternoon (1–5pm)'):L('morgenavond (18–20 uur)','tomorrow evening (6–8pm)')}
+function addTL(nl,en){S.timeline.forEach(t=>{if(t.s==='now')t.s='done'});const i=S.timeline.findIndex(t=>t.s==='next');S.timeline.splice(i<0?S.timeline.length:i,0,{d:isoOf(new Date()),s:'now',nl:nl,en:en});if(S.tab!=='support')S.newCount++}
+
+const TABS=[['understand','Het besluit uitgelegd','The decision explained','blue'],['trust','Controleren','Check & trust','yellow'],['act','Reageren','Respond','green'],['support','Hulp & status','Help & status','pink'],['whatif','Wat als…?','What if…?','purple']];
+
+function header(){return `<div class='top'><div class='brand'><div class='logo' aria-hidden='true'>V</div><div><strong>${L('Gemeente Voorbeeldstad','Municipality of Voorbeeldstad')}</strong><small>${L('Mijn besluit · demo met verzonnen gegevens','My decision · demo with fictional data')}</small></div></div>
+<div class='tools' role='toolbar' aria-label='${L('Weergave','Display')}'><button class='btn small' data-a='lang'>${L('English','Nederlands')}</button><button class='btn small' data-a='size' data-v='-1' aria-label='${L('Kleinere letters','Smaller text')}'>A−</button><button class='btn small' data-a='size' data-v='1' aria-label='${L('Grotere letters','Larger text')}'>A+</button><button class='btn small' data-a='speak'>${S.speaking?L('■ Stop voorlezen','■ Stop reading'):L('🔊 Voorlezen','🔊 Read aloud')}</button></div></div>${S.speakMsg?`<p class='warn' role='status'>${S.speakMsg}</p>`:''}`}
+
+function decisionHead(){return `<section class='head' aria-labelledby='hl'><div class='meta'><span>${L('Besluit','Decision')} ${REC.id}</span><span>${L('Datum','Date')}: ${fmt('2026-12-02')}</span><span>${L('Over','About')}: ${L('paspoortaanvraag voor Sam','passport application for Sam')}</span></div>
+<p class='headline' id='hl'>${L('We behandelen uw aanvraag voor een paspoort voor Sam niet verder.','We will not process your passport application for Sam any further.')}</p>
+<p>${L('We kunnen niet vaststellen wie het gezag over Sam heeft. Dat moeten we weten voordat we een paspoort mogen maken. U kunt dit oplossen.','We cannot establish who has parental authority over Sam. We need to know this before we may issue a passport. You can fix this.')}</p>
+<p class='contrast'>${L('Dit is <b>geen oordeel</b> over u als ouder. Het komt doordat <b>één gegeven ontbreekt</b>: wat België heeft vastgelegd over het gezag.','This is <b>not a judgement</b> of you as a parent. It is because <b>one piece of information is missing</b>: what Belgium recorded about authority.')}</p>
+<p><button class='btn primary' data-a='tab' data-v='act'>${L('Ik wil reageren','I want to respond')}</button> <button class='btn' data-a='tab' data-v='support'>${L('Ik wil iemand spreken','I want to talk to someone')}</button></p></section>`}
+
+function tabs(){return `<div class='tabs' role='tablist' aria-label='${L('Onderdelen','Sections')}'>${TABS.map(t=>`<button class='tab' role='tab' id='tab-${t[0]}' aria-controls='panel' aria-selected='${S.tab===t[0]}' tabindex='${S.tab===t[0]?0:-1}' data-a='tab' data-v='${t[0]}' style='--c:var(--${t[3]})'><span class='dot' aria-hidden='true'></span>${L(t[1],t[2])}${t[0]==='support'&&S.newCount?`<span class='badge' aria-label='${S.newCount} ${L('nieuw','new')}'>${S.newCount}</span>`:''}</button>`).join('')}</div>`}
+
+function factRow(f){const d=S.disputes[f.id]||{};const owner=L(f.owner[0],f.owner[1]);
+ return `<div class='fact'><div><div>${f.key?`<span class='key'>${L('beslissend','decisive')}</span>`:''}${L(f.nl,f.en)}</div>
+<div class='src'>${L('Bron','Source')}: ${f.src} · ${L('opgevraagd op','retrieved on')} ${fmt(f.date)} · ${L('beheerder','held by')}: ${owner}</div>
+${d.sent?`<div class='ok' role='status'>${L('Verstuurd naar','Sent to')} ${owner}. ${L('Kenmerk','Reference')} ${d.sent}. ${L('U hoort binnen 2 weken van ons.','You will hear from us within 2 weeks.')}</div>`:''}
+${d.open&&!d.sent?`<div class='form'><label for='d-${f.id}'>${L('Wat klopt er niet?','What is not correct?')}</label><textarea id='d-${f.id}' data-bind='dispute' data-id='${f.id}'>${esc(d.text||'')}</textarea>${d.err?`<div class='err' role='alert'>${d.err}</div>`:''}<div><button class='btn primary small' data-a='sendDispute' data-v='${f.id}'>${L('Verstuur naar','Send to')} ${owner}</button> <button class='btn small' data-a='toggleDispute' data-v='${f.id}'>${L('Annuleren','Cancel')}</button></div></div>`:''}</div>
+${d.sent||d.open?'':`<button class='btn small' data-a='toggleDispute' data-v='${f.id}'>${L('Klopt niet','Not correct')}</button>`}</div>`}
+
+function pUnderstand(){const key=FACTS.filter(f=>f.key),other=FACTS.filter(f=>!f.key);return `
+<div class='card' style='--c:var(--blue)'><h2>${L('Waarom?','Why?')}</h2><p class='muted'>${L('Deze 3 feiten gaven de doorslag. Klopt er iets niet? Druk op <b>Klopt niet</b>.','These 3 facts decided it. Is something wrong? Press <b>Not correct</b>.')}</p>${key.map(factRow).join('')}<details class='more' id='moreFacts' ${S.open.moreFacts?'open':''}><summary>${L('Andere gegevens die we gebruikten','Other information we used')} (${other.length})</summary>${other.map(factRow).join('')}</details></div>
+<div class='grid2'>
+<div class='card' style='--c:var(--blue)'><h2>${L('Wat verandert de uitkomst?','What would change the outcome?')}</h2><ul class='steps'>
+<li>${L('Stuur een bewijs uit België over het gezag over Sam. Bijvoorbeeld een uittreksel uit het Belgische register.','Send proof from Belgium about authority over Sam, for example an extract from the Belgian register.')}<br><button class='btn small' data-a='tab' data-v='act'>${L('Bewijs toevoegen','Add proof')}</button></li>
+<li>${L('Heeft u onze brief van 11 november niet gekregen? Laat het ons weten. Dan bekijken we uw aanvraag opnieuw.','Did you not receive our letter of 11 November? Let us know and we will look at your application again.')}<br><button class='btn small' data-a='notReceived'>${L('Ik kreeg de brief niet','I did not get the letter')}</button></li></ul></div>
+<div class='card' style='--c:var(--blue)'><h2>${L('Wat gebeurt er nu? Wat moet ik doen?','What happens now? What do I need to do?')}</h2><ol class='steps'>
+<li>${L('Uw aanvraag is gestopt. U hoeft niets te betalen.','Your application has been stopped. You do not have to pay anything.')}</li>
+<li>${L(`<b>U</b> stuurt vóór <b>${fmt(DEADLINE)}</b> een bewijs, of u maakt bezwaar.`,`<b>You</b> send proof or object before <b>${fmt(DEADLINE)}</b>.`)}</li>
+<li>${L('<b>Wij</b> reageren binnen 2 weken op nieuwe informatie.','<b>We</b> respond to new information within 2 weeks.')}</li>
+<li>${L('Daarna gaan we verder met uw aanvraag, of u vraagt het paspoort opnieuw aan.','After that we continue with your application, or you apply for the passport again.')}</li></ol></div>
+</div>
+<div class='card' style='--c:var(--blue)'><details class='more' id='computer' ${S.open.computer?'open':''}><summary>${L('Was er een computer bij betrokken? Ja. Een medewerker besliste.','Was a computer involved? Yes. An employee decided.')}</summary>
+<p>${L('Ja. Een computerprogramma van de Rijksdienst voor Identiteitsgegevens (RvIG) heeft met de gegevens uit de BRP berekend wie het gezag heeft. De uitkomst was: <b>gezag niet te bepalen</b>.','Yes. A computer program from the National Office for Identity Data (RvIG) used BRP data to work out who has authority. The outcome was: <b>authority cannot be determined</b>.')}</p>
+<p>${L('Een medewerker van de gemeente heeft daarna het besluit genomen. <b>Verantwoordelijk voor dit besluit: Gemeente Voorbeeldstad.</b>','A municipal employee then made the decision. <b>Responsible for this decision: Municipality of Voorbeeldstad.</b>')}</p>
+<p class='muted'>${L('Programma','Program')}: Gezag check in de BRP API · ${L('Algoritmeregister','Algorithm register')}: ${REC.register} · ${L('Regelversie','Rule version')}: ${REC.rules}</p></details></div>`}
+
+const ACCESS=[['2026-12-02','10:14','RvIG – Gezag check (BRP API)','Gezag berekenen voor uw paspoortaanvraag','Work out authority for your passport application'],['2026-12-02','10:12','Gemeente Voorbeeldstad – Burgerzaken','Aanvraag beoordelen','Assess the application'],['2026-11-11','09:02','Gemeente Voorbeeldstad – team Paspoorten','Voorcontrole: zijn alle gegevens er?','Pre-check: is all information there?'],['2026-11-04','15:40','Gemeente Voorbeeldstad – balie','Aanvraag ontvangen','Application received']];
+
+function pTrust(){const cur=curHash();const inLog=verifyProof(cur);const vr=S.verifyResult;let vmsg='';
+ if(vr==='ok')vmsg=`<div class='ok' role='status'>✓ ${L('De code klopt. Dit besluit en de gegevens zijn niet veranderd sinds','The code matches. This decision and its information have not changed since')} ${fmt('2026-12-02')}.</div>`;
+ else if(vr==='bad')vmsg=`<div class='err' role='status'>✗ ${L('De code past niet bij de gegevens op deze pagina. Er is iets veranderd na het besluit. Bel ons of neem contact op met het Juridisch Loket.','The code does not match the information on this page. Something changed after the decision. Call us or contact the Juridisch Loket.')}</div>`;
+ else if(vr==='fmt')vmsg=`<div class='err' role='status'>${L('Vul de 12 tekens van de code in, bijvoorbeeld','Enter the 12 characters of the code, for example')} ${CODE}.</div>`;
+ return `<div class='card' style='--c:var(--yellow)'><h2>${L('Is deze brief echt en niet veranderd?','Is this letter real and unchanged?')}</h2>
+<p>${L('Op uw brief staat een controlecode. Vul die hier in. Wij rekenen de code opnieuw uit met de gegevens van dit besluit. Zijn ze gelijk? Dan is er niets veranderd.','Your letter shows a check code. Enter it here. We recalculate the code from the information in this decision. If they match, nothing has changed.')}</p>
+<p class='muted'>${L('Controlecode op uw brief','Check code on your letter')}: <span class='code'>${CODE}</span> <button class='btn small' data-a='useCode'>${L('Neem over','Copy into field')}</button></p>
+<div class='form'><label for='vcode'>${L('Controlecode','Check code')}</label><input id='vcode' type='text' data-bind='verify' value='${esc(S.verifyInput)}' placeholder='XXXX-XXXX-XXXX' autocomplete='off'><div><button class='btn primary' data-a='verify'>${L('Controleer','Check')}</button></div>${vmsg}</div>
+<details id='tech' class='more' ${S.open.tech?'open':''}><summary>${L('Hoe werkt dit? (technisch)','How does this work? (technical)')}</summary>
+<p>${L('Vingerafdruk (SHA-256) van dit besluit en de gegevens:','Fingerprint (SHA-256) of this decision and its information:')}</p><div class='hash'>${cur}</div>
+<p>${L('De gemeente zet alleen deze vingerafdruk in een openbaar log, zonder persoonsgegevens. Iedereen kan controleren dat het log achteraf niet is veranderd.','The municipality puts only this fingerprint in a public log, without personal data. Anyone can check that the log has not been changed afterwards.')}</p>
+<p>${L('Gepubliceerde wortel van het log','Published log root')} (${fmt('2026-12-02')}):</p><div class='hash'>${ROOT}</div>
+<p>${inLog?`<span class='ok'>✓ ${L('Bewijs van opname klopt: dit besluit staat in het log (positie 5 van 8).','Inclusion proof is valid: this decision is in the log (position 5 of 8).')}</span>`:`<span class='err'>✗ ${L('Bewijs van opname klopt niet: deze versie van het besluit staat niet in het log.','Inclusion proof fails: this version of the decision is not in the log.')}</span>`}</p>
+<label class='check'><input type='checkbox' data-a='tamper' ${S.tamper?'checked':''}> ${L('Demo: doe alsof iemand achteraf een feit verandert','Demo: pretend someone changes a fact afterwards')}</label></details></div>
+<div class='card' style='--c:var(--yellow)'><h2>${L('Wie heeft mijn gegevens bekeken?','Who looked at my information?')}</h2><p class='muted'>${L('Voor dit besluit zijn uw gegevens 4 keer gebruikt.','Your information was used 4 times for this decision.')}</p>
+<table><thead><tr><th>${L('Wanneer','When')}</th><th>${L('Wie','Who')}</th><th>${L('Waarom','Why')}</th><th><span style='position:absolute;left:-9999px'>${L('Actie','Action')}</span></th></tr></thead><tbody>${ACCESS.map((a,i)=>`<tr><td>${fmt(a[0])} ${a[1]}</td><td>${a[2]}</td><td>${L(a[3],a[4])}</td><td>${S.unknown[i]?`<span class='muted'>${L('Vraag verstuurd','Question sent')}</span>`:`<button class='btn small' data-a='unknown' data-v='${i}'>${L('Herken ik niet','I don’t recognise this')}</button>`}</td></tr>`).join('')}</tbody></table>
+<label class='check'><input type='checkbox' data-a='notify' ${S.notify?'checked':''}> ${L('Stuur mij een bericht als iemand mijn gegevens gebruikt','Send me a message when someone uses my information')}</label>${S.notify?`<p class='muted'>${L('U krijgt dan een bericht in de Berichtenbox. U hoeft niet zelf te kijken.','You will get a message in your Berichtenbox. You do not have to check yourself.')}</p>`:''}</div>`}
+
+function pAct(){const b=S.bez,i=S.info;const disputed=FACTS.filter(f=>S.disputes[f.id]&&S.disputes[f.id].sent);const sel=(v,x)=>v===x?'selected':'';return `
+<div class='card' style='--c:var(--green)'><h2>${L('Ik heb meer informatie','I have more information')}</h2>${i.sent?`<div class='ok' role='status'>${L('Ontvangen. Kenmerk','Received. Reference')} ${i.sent}. ${L('We bekijken het besluit opnieuw en laten u binnen 2 weken weten wat de uitkomst is.','We will look at the decision again and tell you the result within 2 weeks.')}</div>`:`<div class='form'>
+<label for='itype'>${L('Wat wilt u sturen?','What do you want to send?')}</label><select id='itype' data-bind='info.type'><option value='proof' ${sel(i.type,'proof')}>${L('Bewijs uit België over het gezag','Proof from Belgium about authority')}</option><option value='letter' ${sel(i.type,'letter')}>${L('Ik heb de brief van 11 november niet gekregen','I did not receive the letter of 11 November')}</option><option value='other' ${sel(i.type,'other')}>${L('Iets anders','Something else')}</option></select>
+<label for='ifile'>${L('Document (een foto mag ook)','Document (a photo is fine)')}</label><input id='ifile' type='file' data-bind='info.file'>${i.file?`<span class='muted'>${L('Gekozen','Chosen')}: ${esc(i.file)}</span>`:''}
+<label for='inote'>${L('Toelichting (niet verplicht)','Explanation (optional)')}</label><textarea id='inote' data-bind='info.note'>${esc(i.note)}</textarea>${i.err?`<div class='err' role='alert'>${i.err}</div>`:''}
+<div><button class='btn primary' data-a='sendInfo'>${L('Verstuur','Send')}</button></div><p class='muted' style='margin:0'>${L('Demo: er wordt niets echt verstuurd.','Demo: nothing is actually sent.')}</p></div>`}</div>
+<div class='card' style='--c:var(--green)'><h2>${L('Ik ben het er niet mee eens','I do not agree')}</h2>${b.sent?`<div class='ok' role='status'>${L('Uw bezwaar is ontvangen. Kenmerk','Your objection has been received. Reference')} ${b.sent}. ${L('Een medewerker belt u binnen 5 werkdagen om het te bespreken.','An employee will call you within 5 working days to discuss it.')}</div>`:!S.bezOpen?`<p>${L('Wij hebben het bezwaarformulier al voor u ingevuld.','We have already filled in the objection form for you.')}</p><p><button class='btn primary' data-a='bezOpen'>${L('Bezwaar maken','Make an objection')}</button> <span class='muted'>${L('Liever eerst praten?','Prefer to talk first?')}</span> <button class='btn small' data-a='tab' data-v='support'>${L('Bel mij','Call me')}</button></p>`:`<p class='muted'>${L('U legt alleen uit waarom u het er niet mee eens bent.','You only explain why you disagree.')}</p>
+<div class='form'><div style='background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:.9rem'><b>${L('Bezwaar tegen besluit','Objection to decision')} ${REC.id}</b> ${L('van','of')} ${fmt('2026-12-02')}<br>${L('Over','About')}: ${L('paspoortaanvraag voor Sam','passport application for Sam')}<br>${L('Controlecode','Check code')}: ${CODE}<br>${L('Ingediend door','Submitted by')}: S. de Vries (${L('verzonnen','fictional')}) · ${L('ingelogd met DigiD','logged in with DigiD')}</div>
+<fieldset class='qq'><legend>${L('Welke feiten kloppen volgens u niet? (niet verplicht)','Which facts do you think are wrong? (optional)')}</legend>${FACTS.map(f=>`<label class='check'><input type='checkbox' data-a='bezFact' data-v='${f.id}' ${b.facts[f.id]?'checked':''}> ${L(f.nl,f.en)}</label>`).join('')}</fieldset>
+<label for='breason'>${L('Waarom bent u het er niet mee eens?','Why do you disagree?')}</label><textarea id='breason' data-bind='bez.reason'>${esc(b.reason)}</textarea>${b.err?`<div class='err' role='alert'>${b.err}</div>`:''}
+<div><button class='btn primary' data-a='sendBez'>${L('Verstuur bezwaar','Send objection')}</button></div></div>`}</div>
+${disputed.length?`<div class='card' style='--c:var(--green)'><h2>${L('Uw correctieverzoeken','Your correction requests')}</h2><ul>${disputed.map(f=>`<li>${L(f.nl,f.en)} → ${L(f.owner[0],f.owner[1])} (${S.disputes[f.id].sent})</li>`).join('')}</ul></div>`:''}`}
+
+function pSupport(){const c=S.call,h=S.helper;const sel=(v,x)=>v===x?'selected':'';return `
+<div class='card' style='--c:var(--pink)'><h2>${L('Waar staat mijn zaak nu?','Where is my case now?')}</h2><p class='muted'>${L('Dit ziet u ook in MijnOverheid bij Lopende zaken. U krijgt een e-mail als er iets verandert.','You can also see this in MijnOverheid under Lopende zaken. You get an email when something changes.')}</p>
+<ul class='tl'>${S.timeline.map(t=>`<li class='${t.s}'><b>${t.d?fmt(t.d):L('Straks','Later')}</b> · ${L(t.nl,t.en)}</li>`).join('')}</ul></div>
+<div class='grid2'>
+<div class='card' style='--c:var(--pink)'><h2>${L('Ik wil met iemand praten','I want to talk to a person')}</h2><p><b>J. Bakker</b> (${L('verzonnen','fictional')}), ${L('team Paspoorten','Passports team')}<br>${L('Telefoon','Phone')}: 0800 000 0000 (demo) · ${L('ma–vr 9–17 uur','Mon–Fri 9am–5pm')}</p>
+${c.sent?`<div class='ok' role='status'>${L('We bellen u','We will call you')} ${slotText(c.slot)} ${L('op','on')} ${esc(c.phone)}.</div>`:`<div class='form'><label for='cphone'>${L('Uw telefoonnummer','Your phone number')}</label><input id='cphone' type='tel' data-bind='call.phone' value='${esc(c.phone)}' autocomplete='tel'>
+<label for='cslot'>${L('Wanneer komt het u uit?','When suits you?')}</label><select id='cslot' data-bind='call.slot'>${['morning','afternoon','evening'].map(s=>`<option value='${s}' ${sel(c.slot,s)}>${slotText(s)}</option>`).join('')}</select>${c.err?`<div class='err' role='alert'>${c.err}</div>`:''}<div><button class='btn primary' data-a='sendCall'>${L('Bel mij terug','Call me back')}</button></div></div>`}
+<p class='warn'>${L('Let op: bellen stopt de termijn voor bezwaar niet. Die loopt door tot en met','Note: calling does not stop the objection deadline. It runs until')} ${fmt(DEADLINE)}.</p></div>
+<div class='card' style='--c:var(--pink)'><h2>${L('Wie kan mij helpen?','Who can help me?')}</h2><ul class='steps'><li><b>Juridisch Loket</b>: ${L('gratis advies over uw rechten','free advice on your rights')}</li><li><b>${L('Informatiepunt Digitale Overheid','Digital Government Information Point')}</b>: ${L('in de bibliotheek, hulp bij online regelen','at the library, help with doing things online')}</li><li>${L('Iemand die u vertrouwt','Someone you trust')}</li></ul>
+<div class='form'><label for='hwho'>${L('Geef een helper toegang tot dit besluit','Give a helper access to this decision')}</label><select id='hwho' data-bind='helper.who' ${h.code?'disabled':''}><option value='loket' ${sel(h.who,'loket')}>Juridisch Loket</option><option value='ido' ${sel(h.who,'ido')}>${L('Informatiepunt Digitale Overheid','Digital Government Information Point')}</option><option value='person' ${sel(h.who,'person')}>${L('Iemand die ik vertrouw','Someone I trust')}</option></select>
+${h.code?`<div class='ok' role='status'>${L('Geef deze code aan uw helper','Give this code to your helper')}: <span class='code'>${h.code}</span><br>${L('Geldig tot en met','Valid until')} ${fmt(h.until)}. ${L('Uw helper kan meelezen en namens u reageren.','Your helper can read along and respond on your behalf.')}</div><div><button class='btn small' data-a='revoke'>${L('Toegang intrekken','Revoke access')}</button></div>`:`<div><button class='btn primary' data-a='share'>${L('Maak toegangscode','Create access code')}</button></div>`}</div></div>
+</div>
+<div class='card' style='--c:var(--pink)'><h2>${L('Op uw eigen manier','In your own way')}</h2><div class='tools'><button class='btn' data-a='paper' ${S.paper?'disabled':''}>${S.paper?L('Papieren versie aangevraagd ✓','Paper copy requested ✓'):L('Stuur mij dit op papier','Send me this on paper')}</button></div>
+<p class='muted'>${L('Taal, lettergrootte en voorlezen vindt u bovenaan. We schrijven in eenvoudige taal (B1).','Language, text size and read aloud are at the top. We write in plain language (B1).')}</p></div>`}
+
+function radioQ(k,label,opts){return `<fieldset class='qq'><legend>${label}</legend><div class='radios'>${opts.map(o=>`<label for='r-${k}-${o[0]}'><input type='radio' id='r-${k}-${o[0]}' name='${k}' data-a='sim' data-k='${k}' data-v='${o[0]}' ${S.sim[k]===o[0]?'checked':''}>${o[1]}</label>`).join('')}</div></fieldset>`}
+
+function simulate(s){const JT=L('Beide ouders hebben samen het gezag.','Both parents have joint authority.'),SO=L('De moeder heeft alleen het gezag.','The mother has sole authority.'),UN=L('Het gezag is niet te bepalen.','Authority cannot be determined.');
+ const R=(c,t,w,p)=>({cls:c,text:t,why:w,pass:p||(c==='joint'?L('Beide ouders moeten toestemming geven voor het paspoort.','Both parents must consent to the passport.'):c==='sole'?L('De moeder kan het paspoort alleen aanvragen.','The mother can apply for the passport alone.'):L('De gemeente vraagt eerst om bewijs over het gezag. Zonder bewijs kan het paspoort niet worden gemaakt.','The municipality will first ask for proof of authority. Without proof, the passport cannot be issued.'))});
+ if(s.married==='yes')return R('joint',JT,L('u was getrouwd of geregistreerd partner bij de geboorte','you were married or registered partners at the birth'));
+ if(s.married!=='no')return null;
+ if(s.court==='yes')return R('sole',L('Het gezag volgt uit de uitspraak van de rechter.','Authority follows from the court ruling.'),L('er is een uitspraak van de rechter','there is a court ruling'),L('Neem de uitspraak mee. Daarin staat wie moet tekenen.','Bring the ruling. It shows who has to sign.'));
+ if(s.court!=='no')return null;
+ if(s.rec==='none')return R('sole',SO,L('niet getrouwd en het kind is niet erkend','not married and the child was not recognised'));
+ if(s.rec==='abroad'){if(s.proof==='joint')return R('joint',JT,L('bewijs uit het buitenland: samen gezag','proof from abroad: joint authority'));if(s.proof==='sole')return R('sole',SO,L('bewijs uit het buitenland: alleen de moeder','proof from abroad: mother only'));if(s.proof==='none')return R('unknown',UN,L('de erkenning was in het buitenland en er is geen bewijs over het gezag','the recognition was abroad and there is no proof about authority'));return null}
+ if(s.rec==='nl'){if(s.recDate==='after')return R('joint',JT,L('erkenning op of na 1 januari 2023','recognition on or after 1 January 2023'));if(s.recDate!=='before')return null;if(s.reg==='yes')return R('joint',JT,L('gezamenlijk gezag staat in het gezagsregister','joint authority is in the authority register'));if(s.reg==='no')return R('sole',SO,L('erkenning vóór 2023 en niets in het gezagsregister','recognition before 2023 and nothing in the register'));if(s.reg==='unknown')return R('unknown',L('Dat kunnen de regels nu nog niet zeggen.','The rules cannot say yet.'),L('het is niet bekend of er iets in het gezagsregister staat','it is not known whether the register has an entry'),L('De gemeente kijkt dit voor u na in het gezagsregister.','The municipality will check the register for you.'));return null}
+ return null}
+
+function pWhatif(){const s=S.sim;const YN=[['yes',L('Ja','Yes')],['no',L('Nee','No')]];
+ let q=radioQ('married',L('Was u bij de geboorte getrouwd of geregistreerd partner met de andere ouder?','At the birth, were you married to or in a registered partnership with the other parent?'),YN);
+ if(s.married==='no'){q+=radioQ('court',L('Heeft een rechter een uitspraak gedaan over het gezag?','Has a court ruled on authority?'),YN);
+  if(s.court==='no'){q+=radioQ('rec',L('Heeft de vader het kind erkend?','Did the father recognise the child?'),[['none',L('Nee','No')],['nl',L('Ja, in Nederland','Yes, in the Netherlands')],['abroad',L('Ja, in het buitenland','Yes, abroad')]]);
+   if(s.rec==='nl'){q+=radioQ('recDate',L('Wanneer was de erkenning?','When was the recognition?'),[['before',L('Vóór 1 januari 2023','Before 1 January 2023')],['after',L('Op of na 1 januari 2023','On or after 1 January 2023')]]);if(s.recDate==='before')q+=radioQ('reg',L('Staat er gezamenlijk gezag in het gezagsregister?','Is joint authority in the authority register?'),[['yes',L('Ja','Yes')],['no',L('Nee','No')],['unknown',L('Weet ik niet','I don’t know')]])}
+   if(s.rec==='abroad')q+=radioQ('proof',L('Heeft u een bewijs uit dat land over het gezag?','Do you have proof from that country about authority?'),[['joint',L('Ja: wij hebben samen het gezag','Yes: we have joint authority')],['sole',L('Ja: ik heb alleen het gezag','Yes: I have sole authority')],['none',L('Nee','No')]]);}}
+ const r=simulate(s);const mine=s.married==='no'&&s.court==='no'&&s.rec==='abroad'&&s.proof==='none';
+ return `<div class='card' style='--c:var(--purple)'><h2>${L('Wat als…? Probeer het zelf','What if…? Try it yourself')}</h2><p>${L('Beantwoord een paar vragen en zie wat de regels zeggen. Er wordt niets opgeslagen. <b>Dit is geen besluit.</b>','Answer a few questions and see what the rules say. Nothing is saved. <b>This is not a decision.</b>')}</p>
+<p><button class='btn small' data-a='simMine'>${L('Vul in met mijn gegevens','Fill in with my information')}</button> <button class='btn small' data-a='simReset'>${L('Begin opnieuw','Start over')}</button></p>${q}
+<div aria-live='polite'>${r?`<div class='result r-${r.cls}'>${r.text}</div><p><b>${L('Wat dit betekent voor een paspoort','What this means for a passport')}:</b> ${r.pass}</p><p class='muted'>${L('Beslissend','Decisive')}: ${r.why}.</p>${mine?`<p class='warn'>${L('Dit is dezelfde uitkomst als in uw besluit. Verander een antwoord om te zien wat het verschil maakt.','This is the same outcome as in your decision. Change an answer to see what makes the difference.')}</p>`:''}`:`<p class='muted'>${L('Beantwoord de vragen hierboven.','Answer the questions above.')}</p>`}</div>
+<p class='muted' style='font-size:.8rem'>${L('Vereenvoudigde demo-regels, niet de echte regels van RvIG. Regelversie','Simplified demo rules, not the real RvIG rules. Rule version')} ${REC.rules}. ${L('Wat deze hulp niet kan: adoptie, voogdij, of meer dan twee ouders.','What this tool cannot do: adoption, guardianship, or more than two parents.')}</p></div>`}
+
+const PANELS={understand:pUnderstand,trust:pTrust,act:pAct,support:pSupport,whatif:pWhatif};
+const app=document.getElementById('app');
+function render(){const id=document.activeElement&&document.activeElement.id;
+ app.innerHTML=`<div class='wrap'>${header()}${decisionHead()}${deadlineBox()}${tabs()}<div id='panel' class='panel' role='tabpanel' aria-labelledby='tab-${S.tab}'>${PANELS[S.tab]()}</div><p class='foot'>${L('Voorstel voor OneGov #3, Open Algoritme. Alle namen en gegevens zijn verzonnen.','Proposal for OneGov #3, Open Algoritme. All names and data are fictional.')}</p></div>`;
+ if(id){const el=document.getElementById(id);if(el)el.focus()}}
+function doVerify(){const n=S.verifyInput.toUpperCase().replace(/[^0-9A-F]/g,'');if(n.length!==12){S.verifyResult='fmt';return}S.verifyResult=n===curHash().slice(0,12).toUpperCase()?'ok':'bad'}
+function stopSpeak(){if(window.speechSynthesis)speechSynthesis.cancel();S.speaking=false}
+function speak(){if(!('speechSynthesis' in window)){S.speakMsg=L('Voorlezen werkt niet in deze browser. Vraag een papieren versie aan of bel ons.','Read aloud does not work in this browser. Request a paper copy or call us.');render();return}
+ if(S.speaking){stopSpeak();render();return}
+ const txt=document.querySelector('.head').innerText+'. '+document.getElementById('panel').innerText;const u=new SpeechSynthesisUtterance(txt);u.lang=S.lang==='nl'?'nl-NL':'en-GB';u.onend=()=>{if(S.speaking){S.speaking=false;render()}};S.speaking=true;S.speakMsg='';speechSynthesis.speak(u);render()}
+function goTab(v){S.tab=v;if(v==='support')S.newCount=0;render();const t=document.getElementById('tab-'+v);if(t)t.focus()}
+
+app.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v;
+ if(a==='tab'){goTab(v);return}
+ if(a==='lang'){S.lang=S.lang==='nl'?'en':'nl';document.documentElement.lang=S.lang;stopSpeak();render();return}
+ if(a==='size'){S.size=Math.min(1.5,Math.max(0.85,S.size+0.1*Number(v)));document.documentElement.style.setProperty('--fs',(16*S.size).toFixed(1)+'px');return}
+ if(a==='speak'){speak();return}
+ if(a==='toggleDispute'){const d=S.disputes[v]||(S.disputes[v]={text:''});d.open=!d.open;d.err='';render();const t=document.getElementById('d-'+v);if(t)t.focus();return}
+ if(a==='sendDispute'){const d=S.disputes[v];const f=FACTS.find(x=>x.id===v);if(!d.text||!d.text.trim()){d.err=L('Schrijf kort wat er niet klopt.','Briefly write what is wrong.');render();return}d.sent=ref('C');d.open=false;S.bez.facts[v]=true;addTL('Correctieverzoek verstuurd naar '+f.owner[0]+' ('+d.sent+')','Correction request sent to '+f.owner[1]+' ('+d.sent+')');render();return}
+ if(a==='notReceived'){S.info.type='letter';goTab('act');return}
+ if(a==='useCode'){S.verifyInput=CODE;S.verifyResult=null;render();return}
+ if(a==='verify'){doVerify();render();return}
+ if(a==='tamper'){S.tamper=el.checked;if(S.verifyResult)doVerify();render();return}
+ if(a==='unknown'){S.unknown[v]=true;addTL('Vraag over het gebruik van uw gegevens verstuurd naar de privacyfunctionaris','Question about the use of your data sent to the data protection officer');render();return}
+ if(a==='notify'){S.notify=el.checked;render();return}
+ if(a==='sendInfo'){if(S.info.type==='proof'&&!S.info.file){S.info.err=L('Voeg een document toe, of kies hierboven iets anders.','Add a document, or choose something else above.');render();return}S.info.err='';S.info.sent=ref('I');addTL('Informatie ontvangen ('+S.info.sent+'). We bekijken het besluit opnieuw.','Information received ('+S.info.sent+'). We will look at the decision again.');render();return}
+ if(a==='bezFact'){S.bez.facts[v]=el.checked;return}
+ if(a==='sendBez'){if(S.bez.reason.trim().length<5){S.bez.err=L('Schrijf in een paar woorden waarom u het er niet mee eens bent.','Write in a few words why you disagree.');render();return}S.bez.err='';S.bez.sent=ref('B');addTL('Bezwaar ontvangen ('+S.bez.sent+'). Een medewerker belt u binnen 5 werkdagen.','Objection received ('+S.bez.sent+'). An employee will call you within 5 working days.');render();return}
+ if(a==='sendCall'){const n=S.call.phone.replace(/[^0-9]/g,'');if(n.length<10){S.call.err=L('Vul een telefoonnummer in van minstens 10 cijfers.','Enter a phone number of at least 10 digits.');render();return}S.call.err='';S.call.sent=ref('T');addTL('Terugbelverzoek ingediend','Call-back request submitted');render();return}
+ if(a==='share'){const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<8;i++){c+=ch[Math.floor(Math.random()*ch.length)];if(i===3)c+='-'}const d=new Date();d.setDate(d.getDate()+30);S.helper.code=c;S.helper.until=isoOf(d);addTL('Een helper heeft toegang gekregen tot dit besluit','A helper was given access to this decision');render();return}
+ if(a==='revoke'){S.helper.code=null;addTL('Toegang van de helper ingetrokken','Helper access revoked');render();return}
+ if(a==='paper'){S.paper=true;addTL('Papieren versie aangevraagd. U krijgt die binnen 5 werkdagen per post.','Paper copy requested. You will receive it by post within 5 working days.');render();return}
+ if(a==='dlMore'){S.dlOpen=!S.dlOpen;render();return}
+ if(a==='bezOpen'){S.bezOpen=true;render();const t=document.getElementById('breason');if(t)t.focus();return}
+ if(a==='remind'){S.remind=!S.remind;addTL(S.remind?'Herinnering ingesteld voor 6 en 11 januari 2027':'Herinnering uitgezet',S.remind?'Reminder set for 6 and 11 January 2027':'Reminder turned off');render();return}
+ if(a==='ics'){try{const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Voorbeeldstad//Mijn besluit demo//NL','BEGIN:VEVENT','UID:'+REC.id+'@voorbeeldstad.demo','DTSTAMP:20261202T120000Z','DTSTART;VALUE=DATE:20270113','DTEND;VALUE=DATE:20270114','SUMMARY:'+L('Uiterste datum reactie besluit ','Deadline to respond to decision ')+REC.id,'BEGIN:VALARM','TRIGGER:-P7D','ACTION:DISPLAY','DESCRIPTION:'+L('Nog 7 dagen om te reageren','7 days left to respond'),'END:VALARM','END:VEVENT','END:VCALENDAR'].join(String.fromCharCode(13,10));const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));const link=document.createElement('a');link.href=url;link.download='uiterste-datum-'+REC.id+'.ics';document.body.appendChild(link);link.click();link.remove();S.icsMsg=L('Het agenda-bestand wordt gedownload. Lukt dat niet? Zet dan de herinnering aan.','The calendar file is downloading. If that does not work, turn on the reminder.')}catch(err){S.icsMsg=L('Dat lukt hier niet. Zet de herinnering aan.','That does not work here. Turn on the reminder instead.')}render();return}
+ if(a==='sim'){S.sim[el.dataset.k]=v;render();return}
+ if(a==='simMine'){S.sim={married:'no',court:'no',rec:'abroad',recDate:'',reg:'',proof:'none'};render();return}
+ if(a==='simReset'){S.sim={married:'',court:'',rec:'',recDate:'',reg:'',proof:''};render();return}
+});
+function setBind(t){const b=t.dataset.bind;if(!b)return;
+ if(b==='dispute'){S.disputes[t.dataset.id].text=t.value;return}
+ if(b==='verify'){S.verifyInput=t.value;return}
+ if(b==='info.file'){S.info.file=t.files&&t.files[0]?t.files[0].name:'';S.info.err='';render();return}
+ const p=b.split('.');S[p[0]][p[1]]=t.value}
+app.addEventListener('input',e=>{if(e.target.type!=='file')setBind(e.target)});
+app.addEventListener('change',e=>setBind(e.target));
+app.addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS'&&e.target.id)S.open[e.target.id]=e.target.open},true);
+app.addEventListener('keydown',e=>{
+ if(e.target.getAttribute&&e.target.getAttribute('role')==='tab'){const ids=TABS.map(t=>t[0]);let i=ids.indexOf(S.tab);
+  if(e.key==='ArrowRight')i=(i+1)%ids.length;else if(e.key==='ArrowLeft')i=(i+ids.length-1)%ids.length;else if(e.key==='Home')i=0;else if(e.key==='End')i=ids.length-1;else return;
+  e.preventDefault();goTab(ids[i]);return}
+ if(e.key==='Enter'&&e.target.id==='vcode'){e.preventDefault();doVerify();render()}
+});
+render();
+</script>
+</body>
+</html>

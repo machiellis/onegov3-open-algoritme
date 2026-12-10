@@ -1,0 +1,189 @@
+{
+  "scenario_id": "GZG-LHT-2026-002",
+  "titel": "Paspoort voor een kind dat in het buitenland woont: gezag kan niet worden bepaald",
+  "domein": "Reisdocumenten (Paspoortwet), met de gezagsbepaling uit de BRP API Gezag",
+  "legenda": {
+    "SIM": "Personen, gemeente, data en documenten zijn fictief. BSN's zijn testnummers. De gezagsregels komen uit de openbare specificaties van RvIG; de wettelijke kaders zijn echt."
+  },
+  "zorgvuldigheid": "Geen conflict tussen de ouders. Het knelpunt is dat de BRP te weinig gegevens heeft; de moeder moet zelf bewijs leveren.",
+  "betrokkenen": {
+    "bestuursorgaan": "Burgemeester van Lindenhout (fictief), uitvoering door team Burgerzaken",
+    "aanvrager": {
+      "naam": "Eva de Vries",
+      "bsn": "000000048",
+      "relatie": "moeder"
+    },
+    "gezaghouder": {
+      "naam": "Eva de Vries",
+      "bsn": "000000048",
+      "relatie": "moeder; gezag nog niet vastgesteld"
+    },
+    "minderjarige": {
+      "naam": "Sem de Vries",
+      "bsn": "000000061",
+      "leeftijd_bij_aanvraag": 9,
+      "woont_bij": "moeder, in Portugal"
+    }
+  },
+  "wettelijk_kader": [
+    "Paspoortwet art. 34 lid 1 (verklaring van toestemming van iedere gezaghouder)",
+    "Paspoortwet art. 34 lid 2 (vervangende toestemming rechter bij weigering door een van de gezaghouders); art. 34 lid 3 (minderjarige vanaf 12 jaar kan dit zelf vragen)",
+    "BW boek 1: gezag bij erkenning vóór en na 1-1-2023; aantekening gezamenlijk gezag in het gezagsregister; verzoek aan de rechter om gezamenlijk gezag",
+    "Awb art. 4:5 (aanvraag buiten behandeling), 3:46, 3:47, 7:12 (motivering), 7:2 (horen), 7:10 (beslistermijn bezwaar), 6:7 (termijnen)"
+  ],
+  "algoritme": {
+    "naam": "De informatievraag Gezag in de BRP API Personen",
+    "eigenaar": "Rijksdienst voor Identiteitsgegevens (RvIG)",
+    "registratie": "Algoritmeregister, LARS 61781447 (laatst gewijzigd 21 oktober 2024)",
+    "broncode_en_regels": "github.com/BRP-API/brp-api-gezag (EUPL 1.2); regels als Gherkin in features/specs",
+    "type": "regelgebaseerd, niet zelflerend",
+    "rol_in_besluit": "Het algoritme neemt geen besluit. Het levert de informatie wie het gezag heeft. De burgemeester gebruikt die om te bepalen wiens toestemming nodig is voor het paspoort.",
+    "menselijke_tussenkomst": "Baliemedewerker ziet de uitkomst; in bezwaar zijn de onderliggende BRP-gegevens nagelopen",
+    "gebruikte_gegevens": [
+      "geboortedatum minderjarige",
+      "ouders en datum ingang familierechtelijke betrekking",
+      "soort ouderschap (geboorte, erkenning, adoptie)",
+      "huwelijk en geregistreerd partnerschap van de ouders",
+      "indicatie gezag minderjarige (gezagsregister, rechterlijke uitspraak)",
+      "curatele, overlijden, verblijf in het buitenland"
+    ],
+    "toegepaste_regel": {
+      "bestand": "features/specs/twee-ouders-geen-relatie.feature",
+      "regel": "Als de ouders na de geboorte van minderjarige niet met elkaar gehuwd zijn (geweest) en geen partnerschap hebben (gehad) en de minderjarige is erkend voor 1 januari 2023 dan heeft de geboortemoeder eenhoofdig ouderlijk gezag",
+      "voorbeeld_in_spec": "Minderjarige is als ongeboren vrucht erkend voor 1 januari 2023"
+    },
+    "ontbrekend_in_registratie": [
+      "Registratie is sinds oktober 2024 niet bijgewerkt (volgens de challenge brief)",
+      "Registratie noemt niet welke besluiten de uitkomst gebruiken, zoals de aanvraag van een reisdocument",
+      "Geen standaardtekst voor de burger die uitlegt dat ouderschap en gezag verschillen, en welke route er is om gezag te regelen"
+    ]
+  },
+  "fase_1_gezag_niet_te_bepalen": {
+    "datum": "2026-04-20",
+    "aanvraag": {
+      "datum": "2026-04-14",
+      "kanaal": "balie Burgerzaken (RNI-loket)",
+      "document": "paspoort",
+      "aanvrager": "moeder"
+    },
+    "brp_gegevens": {
+      "minderjarige": {
+        "naam": "Sem de Vries",
+        "bsn": "000000061",
+        "geboortedatum": "2016-11-02",
+        "ingeschreven_in_brp": false,
+        "ingeschreven_in_rni": true,
+        "woonadres": "Portugal (RNI)",
+        "ouder1": {
+          "bsn": "000000048",
+          "ouder_vanaf": "2016-11-02",
+          "soort": "geboortemoeder"
+        },
+        "ouder2": null,
+        "indicatie_gezag_minderjarige": null,
+        "adoptie": null,
+        "verblijf_buitenland": "Portugal sinds 2021"
+      },
+      "moeder": {
+        "naam": "Eva de Vries",
+        "bsn": "000000048",
+        "meerderjarig": true,
+        "huwelijken_partnerschappen": [],
+        "curatele": false
+      }
+    },
+    "gezagsbepaling": {
+      "api_response": {
+        "personen": [
+          {
+            "burgerservicenummer": "000000061",
+            "gezag": [
+              {
+                "type": "GezagNietTeBepalen",
+                "toelichting": "gezag kan niet worden bepaald omdat de minderjarige niet in Nederland woont"
+              }
+            ]
+          }
+        ]
+      },
+      "afleiding": [
+        {
+          "vraag": "Is de minderjarige ingeschreven in de BRP en woont die in Nederland?",
+          "antwoord": "nee, ingeschreven in de RNI",
+          "gegeven_uit_brp": "verblijfplaats minderjarige",
+          "regel": "BRP-API/brp-api-gezag, features/specs/gezag-niet-te-bepalen.feature"
+        }
+      ]
+    },
+    "proces_audit_trail": [
+      {
+        "stap": 1,
+        "datum": "2026-04-14",
+        "actie": "Aanvraag aan de balie",
+        "resultaat": "aanvraag ontvangen"
+      },
+      {
+        "stap": 2,
+        "datum": "2026-04-14",
+        "actie": "Gezag opgevraagd via BRP API Gezag",
+        "resultaat": "gezag niet te bepalen"
+      },
+      {
+        "stap": 3,
+        "datum": "2026-04-20",
+        "actie": "Gegevens gevraagd voordat wij beslissen",
+        "resultaat": "reactie tot en met 4-05-2026"
+      }
+    ],
+    "uitkomst": {
+      "besluit": "nog geen besluit; gegevens gevraagd",
+      "datum": "2026-04-20"
+    },
+    "communicatie": [
+      {
+        "document": "Vraag om gegevens over het gezag",
+        "tekst": "Kunnen wij eerst iets nagaan?\n\nAan: mevrouw E. de Vries\nDatum: 20 april 2026\nKenmerk: RD-SIM-2026-0911\nOnderwerp: aanvraag paspoort voor Sem de Vries\n\nGeachte mevrouw De Vries,\n\nU heeft een paspoort aangevraagd voor Sem. Voor een kind jonger dan 18 jaar moeten wij weten wie het gezag heeft.\n\nSem woont in Portugal. Daarom staan er te weinig gegevens over hem in de Basisregistratie Personen (BRP). De computer kan\ndan niet bepalen wie het gezag heeft. Dat zegt niets over u: het betekent alleen dat wij het nog niet weten.\n\nWat vragen wij van u?\nStuur ons uiterlijk 4 mei 2026 een bewijs van het gezag. Bijvoorbeeld een uittreksel uit het gezagsregister, of een\nuitspraak van een rechter in Portugal of Nederland. Wij nemen pas een besluit als wij uw reactie hebben gezien.\n\nMet vriendelijke groet,\nnamens de burgemeester van Lindenhout,\nteam Burgerzaken\n",
+        "ontvangers": [
+          {
+            "burger": "eva_de_vries",
+            "rol_bij_ontvangst": "aanvrager"
+          }
+        ]
+      }
+    ]
+  },
+  "burgercontext_schema": {
+    "doel": "Beschrijft de positie van elke burger per fase, zodat een burger-persona-agent kan reageren vanuit die rol. Bevat alleen feiten uit de casus; persoonlijkheid en houding komen uit de persona.",
+    "velden": {
+      "rol": "ontvanger_ambtshalve_besluit | aanvrager | vergunninghouder | derde_belanghebbende | bezwaarmaker | belanghebbende_bij_bezwaar_van_ander | ontvanger_beslissing_op_bezwaar",
+      "initiatief": "wie zette het proces in gang: burger zelf, gemeente, of een ander",
+      "wat_wil_de_burger": "gewenste uitkomst in deze fase",
+      "wat_staat_op_het_spel": "concreet belang (geld, woning, tijd, gezin, relatie)",
+      "informatiepositie": "wat de burger op dit moment weet en wat niet",
+      "omkeerbaarheid_en_tijdsdruk": "termijnen, wat al in gang is gezet, wat er gebeurt als de burger niets doet",
+      "relatie_tot_andere_partijen": "verhouding tot gemeente en andere burgers in de casus",
+      "ontvangt_in_deze_fase": "documenten die de burger in deze fase krijgt"
+    }
+  },
+  "burgercontext": {
+    "burgers": {
+      "eva_de_vries": {
+        "beschrijving": "Moeder van Sem; woont met hem in Portugal en vraagt in Nederland een paspoort aan.",
+        "fases": {
+          "fase_1_gezag_niet_te_bepalen": {
+            "rol": "aanvrager",
+            "initiatief": "burger zelf",
+            "wat_wil_de_burger": "een paspoort voor Sem",
+            "wat_staat_op_het_spel": "reizen met Sem; zijn identiteitsbewijs",
+            "informatiepositie": "Weet niet dat de BRP het gezag voor kinderen in het buitenland niet kan bepalen.",
+            "omkeerbaarheid_en_tijdsdruk": "Twee weken om bewijs te sturen; daarna beslist de gemeente.",
+            "relatie_tot_andere_partijen": "Geen andere ouder in de BRP.",
+            "ontvangt_in_deze_fase": [
+              "Vraag om gegevens over het gezag"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

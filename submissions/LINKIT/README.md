@@ -1,133 +1,88 @@
-# BurgerSim
-
-Test a government letter on a panel of simulated citizens, built on
-[TinyTroupe](https://github.com/microsoft/TinyTroupe).
-
-Provider keys go in `mise.local.toml`; run every command through `mise exec --`
-so they are set.
-
-## Approach for OneGov #3, challenge 4: Open Algoritme
+# LINKIT: OneGov #3, challenge 4 (Open Algoritme)
 
 The challenge asks how a decision to which an algorithm contributed can be
 explained so that a resident understands how it came about and can judge
-whether to object (art. 3:46 and 3:47 Awb). A motivering can contain every fact
-and rule and still explain nothing to the person who reads it. BurgerSim tests
-the explanation on its readers before it is sent, and improves it without
-touching the facts.
+whether to object (art. 3:46 and 3:47 Awb). Team LINKIT built two products that
+work on that question from different sides:
 
-**From case to explanation.** The worked example is a decision on a passport or
-identity card for a minor, which needs consent from everyone with gezag
-(art. 34 Paspoortwet). The [start repository](https://github.com/govtechnl/onegov3-open-algoritme)
-derives the outcome with RvIG's public gezag rules and writes the first
-explanation:
-`python -m openalgoritme.explain --scenario gezag-meerderjarige/meerderjarige-rni:18`,
-the hard case in which gezag cannot be determined. That letter, with the data
-and the rule that led to the outcome, is
-[`examples/gezag/besluit-realistisch.md`](examples/gezag/besluit-realistisch.md).
-All persons in it are fictional.
+| | [Besluitstudio](besluitstudio/) | [BurgerSim](burgersim/) |
+| --- | --- | --- |
+| **Question** | How do we explain *this* decision to *this* resident, and give them a way to act on it? | Does the explanation work for the people who read it, and how do we make it better? |
+| **Input** | A decision profile (YAML) and a case | A letter, its purpose, the sources behind it, and a panel of simulated citizens |
+| **Output** | A plain-language letter, a short message and an interactive page, *Mijn besluit* | Reading-test results per citizen, and an improved letter that keeps every fact |
+| **For whom** | Government bodies that send algorithm-supported decisions, and the residents who receive them | The people who write and approve those letters |
+| **Built on** | FastAPI, NL GOV API Design Rules, NL Design System tokens | [TinyTroupe](https://github.com/microsoft/TinyTroupe) |
 
-**Testing it on residents.** A panel of simulated Dutch citizens
-([TinyTroupe](https://github.com/microsoft/TinyTroupe) agents, each with their
-own reading level, needs and attitude towards the government) reads the letter
-and answers the questions of a reading test: what goes through your mind, what
-must you do and by when, which words or sentences you did not understand, what
-information you miss, how you feel. One reader in the example panel wants to
-object and looks for grounds to do so. Each citizen can then call a simulated
-municipal helpdesk employee who answers only from the sources in
-[`examples/gezag/bronnen/`](examples/gezag/bronnen/) (the registration in the
-Algoritmeregister, RvIG's rules and flow chart, the statutory texts, the
-decision and its routes) and says so when the answer is not there. Every
-question a citizen still had to ask points at something the letter leaves out.
+## Besluitstudio: explain the decision and give a way out
 
-**Improving it without changing the facts.** The hill climb first lists the
-facts in the letter, then rewrites it several times, each with a different focus
-(action and deadline, unclear passages, tone, missing information). A rewrite
-that drops a fact, or adds one that is in neither the letter nor a source, is
-rejected. The panel reads the remaining rewrites; one replaces the letter only
-when it scores significantly better on at least one measure and worse on none.
-A separate hold-out panel then reads the original and the best letter, so the
-result is not picked and confirmed on the same readers. Facts taken from a
-source are listed for a person to check.
+Algorithm registers explain the algorithm to experts. Residents need the
+explanation of *their* decision, in their language, with a way out.
 
-**Traceability.** Every run keeps what led to its outcome: each version of the
-letter, the model and the panel used, the scores per measure, rejected rewrites
-with the fact that caused the rejection, and the facts added from sources. A
-climb writes this to `climbs/<run id>/`; a panel reading produces a PDF report
-in `reports/`.
+A *decision profile* describes one type of decision: the data it uses and where
+that data comes from, the decisive facts, what a resident can do about each
+fact, the deadlines, and whom to contact. From one profile and a case,
+Besluitstudio produces a letter, a short message and the *Mijn besluit* page.
+On that page a resident can understand the decision, check that the facts were
+not changed afterwards, correct a fact or object, and get help.
 
-**Reuse.** Nothing in the code is specific to gezag. The letter, its purpose,
-the source files, a git repository with the algorithm's code and the panel are
-all inputs, so another algorithm in the Algoritmeregister plugs in with its own
-letter and sources. Panels are JSON files in [`panels/`](panels/).
-
-**What it does not do.** Simulated citizens are a hypothesis about real
-readers, not a replacement for them: test the final letter with real residents
-before using it. The helpdesk employee is a test instrument, not a chatbot that
-answers on behalf of the municipality. BurgerSim decides nothing and does not
-change the outcome of the algorithm; it changes only how the outcome is
-explained.
-
-## The app
+The same view and API serve a passport refusal (gezag), a building permit
+(dakkapel) and a property valuation (WOZ). No domain logic sits in the code. The
+decision, facts and deadlines are deterministic; an LLM only drafts missing
+translations and plays simulated readers.
 
 ```bash
+cd besluitstudio
+uv sync
+make run          # http://127.0.0.1:8000
+```
+
+See [besluitstudio/README.md](besluitstudio/README.md) for the demo URLs, tests,
+LLM providers and what is real and what is simulated.
+
+## BurgerSim: test the letter on its readers before it is sent
+
+A motivering can contain every fact and rule and still explain nothing to the
+person who reads it. BurgerSim lets a panel of simulated Dutch citizens, each
+with their own reading level, needs and attitude towards the government, read
+the letter and answer a reading test. Each citizen can call a simulated
+helpdesk employee who answers only from the sources. Every question a citizen
+still had to ask points at something the letter leaves out.
+
+A hill climb then rewrites the letter with different focuses and rejects any
+rewrite that drops a fact or invents one. A rewrite replaces the letter only
+when the panel scores it significantly better on at least one measure and worse
+on none, and a separate hold-out panel confirms the result.
+
+```bash
+cd burgersim
 mise exec -- uv run burgersim
 ```
 
-**Activeer troupe** lets the panel read the letter and shows what each citizen ran
-into. **Verbeter brief** runs a hill climb (see below) and shows the result on the
-tab "Verbeteren".
+See [burgersim/README.md](burgersim/README.md) for the panel factory, the hill
+climb and its cost.
 
-## A larger panel
+## How they fit together
 
-Six citizens are too few to show that one letter reads better than another. The
-panel factory grows a panel file with TinyTroupe's `TinyPersonFactory`: every
-reader type in it gets several Dutch citizens of its own.
+Besluitstudio writes the explanation from the decision record; BurgerSim tests
+it on readers and improves the wording. Besluitstudio's simulator interface is
+pluggable (`SimInput` / `SimResult` JSON, see `besluitstudio/sim.schema.json`),
+and a TinyTroupe adapter is one of the engines that plugs into it.
 
-```bash
-mise exec -- uv run burgersim-panel --provider azure_foundry
-```
+Both products share one principle: **they explain a decision, they never make
+one.** Neither changes the outcome of the algorithm. Simulated citizens are a
+hypothesis about real readers, not a replacement for them: test the final
+letter with real residents before using it.
 
-This writes a selection panel (6 citizens per reader type) and a hold-out panel
-(4 per reader type) next to the source panel, plus a record of the sampling plan.
+## Fictional data
 
-## Improving a letter (hill climb)
+All persons, addresses and government bodies in the examples are fictional, and
+every BSN is a test number. The laws and the RvIG gezag rules are real.
 
-```bash
-mise exec -- uv run burgersim-climb --provider azure_foundry \
-    --letter examples/gezag/besluit-realistisch.md \
-    --purpose "burger begrijpt of bezwaar maken zinvol is" \
-    --sources path/to/sources
-```
+## Licences
 
-A climb:
+Each product states its own licence:
 
-1. extracts the facts of the letter that every rewrite must keep;
-2. lets the selection panel read the original (the baseline);
-3. per round rewrites the best letter a few times with `TinyStyler`, each time
-   with another focus (action and deadline, unclear passages, tone, and, only
-   with `--sources`, missing information);
-4. drops a rewrite that lost a fact or added one that is in neither the letter
-   nor a source passage;
-5. lets the panel read the others and keeps one only when a Mann-Whitney test
-   (`StatisticalTester`, Bonferroni-corrected) says it scores significantly
-   better on at least one measure and worse on none;
-6. ends with the hold-out panel reading the original and the best letter. Only
-   that comparison shows whether the improvement is real: the best letter was
-   picked on the selection panel, so its scores there flatter it.
+- **Besluitstudio:** code Apache-2.0; decision profiles and scenario data CC BY 4.0.
+- **BurgerSim:** code EUPL-1.2; texts, example letters, panels and documentation CC BY 4.0.
 
-Everything lands in `climbs/<run id>/`: every letter, `scores.json` (rewritten
-after each reading, so a failed climb keeps what it had) and `summary.md`.
-
-Facts taken from the sources are listed in the summary and in the app. Check
-them: the citizens cannot tell whether an added fact is right.
-
-A climb reads the letter many times. With the default 4 rounds of 3 rewrites and
-a panel of 36, that is up to 36 + 4 × 3 × 36 + 2 × 24 = 516 reading tests of
-about 6 model calls each. `--rounds`, `--candidates` and `--patience` (rounds
-without a better letter before stopping) bound it.
-
-## Licence
-
-Code: [EUPL-1.2](LICENSE). Texts, example letters, panels and documentation:
-[CC BY 4.0](LICENSE-DOCS). The source files in `examples/gezag/bronnen/` keep the
-licence of their source, stated at the top of each file.
+Source files and starter data keep the licence of their source.

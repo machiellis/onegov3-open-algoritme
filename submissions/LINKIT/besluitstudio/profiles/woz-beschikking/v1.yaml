@@ -1,0 +1,138 @@
+# Decision profile: WOZ value decision (Wet WOZ) with the municipal tax assessment.
+# Drafted by besluitstudio.generate (see docs/generation-log.md), curated by hand. CC BY 4.0.
+# The resident is fictional; parts of the case are pseudonymised real data. Only Dutch is curated (en falls back).
+schema: besluitprofiel/1
+id: woz-beschikking
+versie: 1
+status: concept
+domein: Belastingen, Wet WOZ
+scenarios:
+  - WOZ-MSD-2026-001
+bestuursorgaan: "{bestuursorgaan}"
+waarden:
+  bestuursorgaan: betrokkenen.bestuursorgaan
+  adres: fase_1_beschikking.object_ECHT.adres
+  woz_waarde: fase_1_beschikking.uitkomst.woz_waarde
+  vorige_waarde: fase_1_beschikking.uitkomst.vorige_woz_waarde
+  peildatum: fase_1_beschikking.uitkomst.waardepeildatum
+  uitkomst_bezwaar: fase_3_uitspraak_op_bezwaar_SIM.ambtenaar_input.uitkomst
+algoritme:
+  naam: Modelmatige waardebepaling WOZ woningen
+  eigenaar: Gemeente Maasdelta, Belastingen
+  type: regelgebaseerd vergelijkingsmodel, niet zelflerend
+  echt_of_sim: sim
+  kort:
+    nl: "Ja, om de waarde te berekenen. De heffingsambtenaar besliste."
+  rol:
+    nl: >-
+      Een rekenmodel vergelijkt uw woning met verkochte woningen die erop lijken. Een taxateur controleert de
+      uitkomst op kantoor. De heffingsambtenaar neemt het besluit.
+verantwoordelijk:
+  - wie: "{bestuursorgaan}"
+    rol: { nl: neemt het besluit }
+  - wie: Waarderingskamer
+    rol: { nl: houdt toezicht op de WOZ-waardes }
+fases:
+  fase_1_beschikking:
+    documenten: [Aanslagbiljet en WOZ-beschikking, Taxatieverslag]
+    besluit_document: Aanslagbiljet en WOZ-beschikking
+    kernzin:
+      nl: >-
+        De WOZ-waarde van {adres} is € {woz_waarde} op {peildatum}. Vorig jaar was dat € {vorige_waarde}.
+        Op deze waarde rekent de gemeente uw belasting.
+    acties: [corrigeren, bezwaar, contact]
+    termijn: { soort: bezwaar, weken: 6, vanaf: uitkomst.datum, wet: "Awb 6:7" }
+  fase_2_bezwaar:
+    documenten: [Ontvangstbevestiging bezwaar]
+    kernzin:
+      nl: "U heeft bezwaar gemaakt tegen de WOZ-waarde van {adres}. De gemeente kijkt opnieuw. Betaal de aanslag wel op tijd."
+    acties: [aanvullen, status, contact]
+  fase_3_uitspraak_op_bezwaar_SIM:
+    documenten: [Uitspraak op bezwaar]
+    besluit_document: Uitspraak op bezwaar
+    kernzin:
+      nl: "De gemeente heeft opnieuw gekeken. Uitkomst: {uitkomst_bezwaar}."
+    acties: [beroep, contact]
+    termijn: { soort: beroep, weken: 6, vanaf: uitkomst.datum, wet: "Awb 6:7" }
+gegevens:
+  - id: oppervlakte
+    label: { nl: "Woonoppervlakte (m²)" }
+    pad: fase_1_beschikking.object_ECHT.gebruiksoppervlakte_m2
+    bron: { register: BAG, houder: gemeente Maasdelta }
+    doorslaggevend: true
+    acties: [corrigeren]
+    wat_als:
+      nl: "Is uw woning kleiner dan dit? Dan is de waarde misschien te hoog. Meld het; de gemeente past de BAG aan als het niet klopt."
+    herkomst: { bron: scenario object_ECHT, gecureerd: true }
+  - id: woningtype
+    label: { nl: "Soort woning" }
+    pad: fase_1_beschikking.object_ECHT.woningtype
+    bron: { register: WOZ-administratie, houder: gemeente Maasdelta }
+    doorslaggevend: true
+    acties: [corrigeren]
+    herkomst: { bron: scenario object_ECHT, gecureerd: true }
+  - id: bouwjaar
+    label: { nl: "Bouwjaar" }
+    pad: fase_1_beschikking.object_ECHT.bouwjaar
+    bron: { register: BAG, houder: gemeente Maasdelta }
+    doorslaggevend: true
+    acties: [corrigeren]
+    herkomst: { bron: scenario object_ECHT, gecureerd: true }
+  - id: buitenruimte
+    label: { nl: "Balkon, tuin of dakterras" }
+    pad: fase_1_beschikking.object_ECHT.buitenruimte
+    bron: { register: WOZ-administratie, houder: gemeente Maasdelta }
+    doorslaggevend: false
+    acties: [corrigeren]
+    wat_als:
+      nl: "Vergelijkbare woningen met een dakterras zijn meer waard. Heeft u geen buitenruimte, dan hoort de taxateur daarmee te rekenen."
+    herkomst: { bron: scenario object_ECHT, gecureerd: true }
+  - id: parkeerplaats
+    label: { nl: "Eigen parkeerplaats" }
+    pad: fase_1_beschikking.object_ECHT.parkeerplaats
+    bron: { register: WOZ-administratie, houder: gemeente Maasdelta }
+    doorslaggevend: false
+    acties: [corrigeren]
+    herkomst: { bron: scenario object_ECHT, gecureerd: true }
+acties:
+  aanvullen:
+    label: { nl: Ik heb meer informatie }
+    route: behandelaar bezwaar
+    accepteert: [verkoopgegevens, taxatierapport]
+  corrigeren:
+    label: { nl: Dit klopt niet }
+    route: Belastingen, objectgegevens
+    standaard: Terugmelding
+    termijn_stopt: false
+  bezwaar:
+    label: { nl: Ik ben het niet eens }
+    route: heffingsambtenaar
+    vooringevuld: true
+  beroep:
+    label: { nl: Naar de rechter }
+    route: rechtbank Maasdelta
+  contact:
+    label: { nl: Ik wil iemand spreken }
+    kanalen: [telefoon, terugbelverzoek]
+  status:
+    label: { nl: "Waar staat mijn zaak?" }
+geschiedenis:
+  grootboek: merkle
+  controlecode: true
+  inzage_log: { standaard: Logboek Dataverwerkingen, bron: proces_audit_trail_SIM }
+contact:
+  niveaus:
+    - { niveau: 1, wie: "Belastingen gemeente Maasdelta", kanalen: [telefoon, terugbelverzoek] }
+    - { niveau: 2, wie: Klachtencoördinator gemeente }
+    - niveau: 3
+      wie: Gemeentelijke ombudsman Maasdelta
+      wanneer: { nl: na afhandeling van uw klacht door de gemeente }
+  hulp: [Juridisch Loket, Informatiepunt Digitale Overheid (bibliotheek)]
+  machtigen: true
+presentatie:
+  talen: [nl]
+  huisstijl: maasdelta
+  niveau: B1
+  vormen: [web, papier, voorlezen]
+  adressen:  # fictional
+    inge_verhoeven: ["Vaartkade 21B", "3033 XX Maasdelta"]

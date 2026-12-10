@@ -1,0 +1,176 @@
+{
+  "run": {
+    "id": "basis-GZG-LHT-2026-001-profiel-20261209134456",
+    "engine": "basis",
+    "provider": "ollama-team",
+    "model": "qwen4:35b-a3b",
+    "profielId": "reisdocument-minderjarige",
+    "profielVersie": 3,
+    "variant": "profiel",
+    "gestart": "2026-12-09T13:44:56.059508Z"
+  },
+  "bevindingen": [
+    {
+      "scenarioId": "GZG-LHT-2026-001",
+      "burgerId": "ruben_pietersen",
+      "fase": "fase_1_aanvraag_en_besluit",
+      "persona": "Sara",
+      "sectie": "understand.documenten",
+      "zin": "Daarvoor geldt deze regel: als een kind voor 1 januari 2023 is erkend en de ouders niet getrouwd waren of geen geregistreerd partnerschap hadden, heeft alleen de moeder het gezag.",
+      "vraag": "(regelcheck)",
+      "antwoord": "",
+      "score": {
+        "begrijpen": 0.7,
+        "vertrouwen": 1.0,
+        "handelen": 1.0,
+        "steun": 1.0
+      },
+      "bump": "jargon",
+      "suggestie": null
+    },
+    {
+      "scenarioId": "GZG-LHT-2026-001",
+      "burgerId": "ruben_pietersen",
+      "fase": "fase_1_aanvraag_en_besluit",
+      "persona": "Sara",
+      "sectie": "understand.waarom",
+      "zin": "U kunt nu geen paspoort voor Noor Jansen krijgen. Daarvoor is toestemming nodig van Lotte Jansen, want Lotte Jansen heeft het gezag.",
+      "vraag": "Vertrouwt u dit besluit?",
+      "antwoord": "vertrouwen 2/5",
+      "score": {
+        "begrijpen": 1.0,
+        "vertrouwen": 0.25,
+        "handelen": 0.5,
+        "steun": 1.0
+      },
+      "bump": null,
+      "suggestie": null
+    },
+    {
+      "scenarioId": "GZG-LHT-2026-001",
+      "burgerId": "ruben_pietersen",
+      "fase": "fase_1_aanvraag_en_besluit",
+      "persona": "Ahmed",
+      "sectie": "understand.documenten",
+      "zin": "Daarvoor geldt deze regel: als een kind voor 1 januari 2023 is erkend en de ouders niet getrouwd waren of geen geregistreerd partnerschap hadden, heeft alleen de moeder het gezag.",
+      "vraag": "(regelcheck)",
+      "antwoord": "",
+      "score": {
+        "begrijpen": 0.7,
+        "vertrouwen": 1.0,
+        "handelen": 1.0,
+        "steun": 1.0
+      },
+      "bump": "jargon",
+      "suggestie": null
+    },
+    {
+      "scenarioId": "GZG-LHT-2026-001",
+      "burgerId": "ruben_pietersen",
+      "fase": "fase_1_aanvraag_en_besluit",
+      "persona": "Ahmed",
+      "sectie": "understand.waarom",
+      "zin": "U kunt nu geen paspoort voor Noor Jansen krijgen. Daarvoor is toestemming nodig van Lotte Jansen, want Lotte Jansen heeft het gezag.",
+      "vraag": "Vertrouwt u dit besluit?",
+      "antwoord": "vertrouwen 2/5",
+      "score": {
+        "begrijpen": 1.0,
+        "vertrouwen": 0.25,
+        "handelen": 0.5,
+        "steun": 1.0
+      },
+      "bump": null,
+      "suggestie": null
+    },
+    {
+      "scenarioId": "GZG-LHT-2026-001",
+      "burgerId": "ruben_pietersen",
+      "fase": "fase_1_aanvraag_en_besluit",
+      "persona": "Ria",
+      "sectie": "understand.documenten",
+      "zin": "Daarvoor geldt deze regel: als een kind voor 1 januari 2023 is erkend en de ouders niet getrouwd waren of geen geregistreerd partnerschap hadden, heeft alleen de moeder het gezag.",
+      "vraag": "(regelcheck)",
+      "antwoord": "",
+      "score": {
+        "begrijpen": 0.7,
+        "vertrouwen": 1.0,
+        "handelen": 1.0,
+        "steun": 1.0
+      },
+      "bump": "jargon",
+      "suggestie": null
+    },
+    {
+      "scenarioId": "GZG-LHT-2026-001",
+      "burgerId": "ruben_pietersen",
+      "fase": "fase_1_aanvraag_en_besluit",
+      "persona": "Ria",
+      "sectie": "act.aanvullen",
+      "zin": "Ik heb meer informatie: alleen online (geen kanaal genoemd)",
+      "vraag": "(regelcheck)",
+      "antwoord": "",
+      "score": {
+        "begrijpen": 1.0,
+        "vertrouwen": 1.0,
+        "handelen": 0.0,
+        "steun": 0.0
+      },
+      "bump": "doodlopend",
+      "suggestie": null
+    },
+    {
+      "scenarioId": "GZG-LHT-2026-001",
+      "burgerId": "ruben_pietersen",
+      "fase": "fase_1_aanvraag_en_besluit",
+      "persona": "Ria",
+      "sectie": "understand.waarom",
+      "zin": "Dit klopt niet: alleen online (geen kanaal genoemd)",
+      "vraag": "(regelcheck)",
+      "antwoord": "",
+      "score": {
+        "begrijpen": 1.0,
+        "vertrouwen": 1.0,
+        "handelen": 0.0,
+        "steun": 0.0
+      },
+      "bump": "doodlopend",
+      "suggestie": null
+    },
+    {
+      "scenarioId": "GZG-LHT-2026-001",
+      "burgerId": "ruben_pietersen",
+      "fase": "fase_1_aanvraag_en_besluit",
+      "persona": "Ria",
+      "sectie": "act.bezwaar",
+      "zin": "Ik ben het niet eens: alleen online (geen kanaal genoemd)",
+      "vraag": "(regelcheck)",
+      "antwoord": "",
+      "score": {
+        "begrijpen": 1.0,
+        "vertrouwen": 1.0,
+        "handelen": 0.0,
+        "steun": 0.0
+      },
+      "bump": "doodlopend",
+      "suggestie": null
+    },
+    {
+      "scenarioId": "GZG-LHT-2026-001",
+      "burgerId": "ruben_pietersen",
+      "fase": "fase_1_aanvraag_en_besluit",
+      "persona": "Ria",
+      "sectie": "understand.waarom",
+      "zin": "U kunt nu geen paspoort voor Noor Jansen krijgen. Daarvoor is toestemming nodig van Lotte Jansen, want Lotte Jansen heeft het gezag.",
+      "vraag": "Vertrouwt u dit besluit?",
+      "antwoord": "vertrouwen 2/5",
+      "score": {
+        "begrijpen": 1.0,
+        "vertrouwen": 0.25,
+        "handelen": 0.5,
+        "steun": 1.0
+      },
+      "bump": null,
+      "suggestie": null
+    }
+  ]
+}

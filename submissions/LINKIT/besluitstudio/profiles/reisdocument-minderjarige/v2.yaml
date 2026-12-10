@@ -1,0 +1,209 @@
+# Decision profile: application for a travel document for a minor (gezag from the BRP API).
+# v2: adds three situations (niet te bepalen, gegevens onjuist, gezamenlijk gezag).
+# Drafted by besluitstudio.generate (see docs/generation-log.md), curated by hand. CC BY 4.0.
+# Persons and municipality are fictional; the rule and the laws are real.
+schema: besluitprofiel/1
+id: reisdocument-minderjarige
+versie: 2
+status: goedgekeurd
+domein: Reisdocumenten (Paspoortwet), met de gezagsbepaling uit de BRP API Gezag
+scenarios:
+  - GZG-LHT-2026-001
+  - GZG-LHT-2026-002
+  - GZG-LHT-2026-003
+  - GZG-LHT-2026-004
+bestuursorgaan: "{bestuursorgaan}"
+waarden:
+  bestuursorgaan: betrokkenen.bestuursorgaan
+  minderjarige: betrokkenen.minderjarige.naam
+  gezaghouder: betrokkenen.gezaghouder.naam
+  aanvrager: betrokkenen.aanvrager.naam
+  datum_erkenning: [fase_1_aanvraag_en_besluit.brp_gegevens.minderjarige.ouder2.datum_erkenning, fase_1_gezag_niet_te_bepalen.brp_gegevens.minderjarige.ouder2.datum_erkenning, fase_1_aanvraag_gegevens_onjuist.brp_gegevens.minderjarige.ouder2.datum_erkenning, fase_1_aanvraag_gezamenlijk_gezag.brp_gegevens.minderjarige.ouder2.datum_erkenning]
+  besluit_bezwaar: fase_3_beslissing_op_bezwaar.uitkomst.besluit
+algoritme:
+  naam: De informatievraag Gezag in de BRP API Personen
+  eigenaar: Rijksdienst voor Identiteitsgegevens (RvIG)
+  register_id: "61781447"
+  register_url: https://algoritmes.overheid.nl/nl/algoritme/oorg10103/61781447/de-informatievraag-gezag-in-de-brp-api-personen
+  regels_url: https://github.com/BRP-API/brp-api-gezag/tree/main/features/specs
+  type: regelgebaseerd, niet zelflerend
+  echt_of_sim: echt
+  kort:
+    nl: "Ja, om het gezag te bepalen. De burgemeester besliste."
+    en: "Yes, to work out parental authority. The mayor decided."
+  rol:
+    nl: >-
+      Wie het gezag heeft, leidt een computerprogramma van de overheid (RvIG) af uit de gegevens in de BRP.
+      Het programma volgt vaste, openbare regels. Het neemt zelf geen besluit: de burgemeester beslist.
+    en: >-
+      A government computer program (RvIG) works out who has parental authority from the data in the BRP.
+      It follows fixed, public rules. It does not decide anything itself: the mayor decides.
+verantwoordelijk:
+  - wie: "{bestuursorgaan}"
+    rol: { nl: neemt het besluit, en: makes the decision }
+  - wie: Rijksdienst voor Identiteitsgegevens (RvIG)
+    rol: { nl: levert de uitkomst van de gezagsbepaling, en: supplies the outcome of the parental authority check }
+fases:
+  fase_1_aanvraag_en_besluit:
+    documenten: [Verzoek aanvullen aanvraag, Besluit op aanvraag]
+    kernzin:
+      nl: >-
+        U kunt nu geen paspoort voor {minderjarige} krijgen. Daarvoor is toestemming nodig van {gezaghouder},
+        want {gezaghouder} heeft het gezag.
+      en: >-
+        You cannot get a passport for {minderjarige} right now. You need permission from {gezaghouder},
+        because {gezaghouder} has parental authority.
+    acties: [aanvullen, corrigeren, bezwaar, contact]
+    termijn: { soort: bezwaar, weken: 6, vanaf: uitkomst.datum, wet: "Awb 6:7" }
+  fase_2_bezwaar:
+    documenten: [Bezwaarschrift, Ontvangstbevestiging bezwaar, Schriftelijke reactie moeder]
+    kernzin:
+      nl: >-
+        Er is bezwaar gemaakt tegen het besluit over het paspoort van {minderjarige}. De burgemeester kijkt
+        opnieuw naar het besluit. U hoort de uitkomst.
+      en: >-
+        An objection was made against the decision about the passport for {minderjarige}. The mayor is
+        looking at the decision again. You will hear the outcome.
+    acties: [aanvullen, status, contact]
+  fase_3_beslissing_op_bezwaar:
+    documenten: [Verslag hoorzitting, Beslissing op bezwaar]
+    kernzin:
+      nl: "De burgemeester heeft opnieuw gekeken. Uitkomst: {besluit_bezwaar}. Het eerdere besluit blijft staan."
+      en: "The mayor has looked again. Outcome: {besluit_bezwaar} (objection rejected). The earlier decision stands."
+    acties: [beroep, corrigeren, contact]
+    termijn: { soort: beroep, weken: 6, vanaf: uitkomst.datum, wet: "Awb 6:7" }
+  fase_1_gezag_niet_te_bepalen:
+    documenten: [Vraag om gegevens over het gezag]
+    kernzin:
+      nl: >-
+        Wij kunnen nog niet zien wie het gezag over {minderjarige} heeft, omdat {minderjarige} niet in Nederland
+        woont. Stuur ons een bewijs van het gezag. Wij beslissen pas daarna.
+      en: >-
+        We cannot yet see who has parental authority over {minderjarige}, because {minderjarige} does not live in
+        the Netherlands. Please send us proof of parental authority. We will only decide after that.
+    acties: [aanvullen, contact]
+  fase_1_aanvraag_gegevens_onjuist:
+    documenten: [Verzoek aanvullen aanvraag]
+    kernzin:
+      nl: >-
+        Volgens de BRP heeft alleen {gezaghouder} het gezag over {minderjarige}. Heeft u samen het gezag laten
+        vastleggen? Dan klopt de BRP niet. Laat het ons weten, dan vragen wij de gemeente om dit te controleren.
+      en: >-
+        According to the BRP, only {gezaghouder} has parental authority over {minderjarige}. Did you have joint
+        authority recorded? Then the BRP is wrong. Let us know, and we will ask the municipality to check this.
+    acties: [corrigeren, aanvullen, contact]
+  fase_2_correctie_brp:
+    documenten: [Uitkomst terugmelding]
+    kernzin:
+      nl: >-
+        U had gelijk: de BRP klopte niet. Wij hebben het verbeterd. U en {gezaghouder} hebben samen het gezag.
+        Wij behandelen uw aanvraag verder.
+      en: >-
+        You were right: the BRP was wrong. We have corrected it. You and {gezaghouder} have joint parental
+        authority. We will continue with your application.
+    acties: [status, contact]
+  fase_1_aanvraag_gezamenlijk_gezag:
+    documenten: [Bevestiging aanvraag]
+    kernzin:
+      nl: >-
+        Uw aanvraag is in orde. {gezaghouder} hebben samen het gezag over {minderjarige} en hebben allebei
+        toestemming gegeven. Het paspoort wordt gemaakt.
+      en: >-
+        Your application is complete. {gezaghouder} have joint parental authority over {minderjarige} and both
+        gave permission. The passport is being made.
+    acties: [status, contact]
+gegevens:
+  - id: geboortedatum
+    label: { nl: "Geboortedatum van {minderjarige}", en: "Date of birth of {minderjarige}" }
+    pad: [fase_1_aanvraag_en_besluit.brp_gegevens.minderjarige.geboortedatum, fase_1_gezag_niet_te_bepalen.brp_gegevens.minderjarige.geboortedatum, fase_1_aanvraag_gegevens_onjuist.brp_gegevens.minderjarige.geboortedatum, fase_1_aanvraag_gezamenlijk_gezag.brp_gegevens.minderjarige.geboortedatum]
+    bron: { register: BRP, houder: gemeente van inschrijving }
+    doorslaggevend: false
+    acties: [corrigeren]
+    herkomst: { bron: scenario brp_gegevens, gecureerd: true }
+  - id: erkenning
+    label: { nl: "Datum waarop {aanvrager} {minderjarige} heeft erkend", en: "Date on which {aanvrager} recognised {minderjarige}" }
+    pad: [fase_1_aanvraag_en_besluit.brp_gegevens.minderjarige.ouder2.datum_erkenning, fase_1_gezag_niet_te_bepalen.brp_gegevens.minderjarige.ouder2.datum_erkenning, fase_1_aanvraag_gegevens_onjuist.brp_gegevens.minderjarige.ouder2.datum_erkenning, fase_1_aanvraag_gezamenlijk_gezag.brp_gegevens.minderjarige.ouder2.datum_erkenning]
+    bron: { register: BRP, houder: gemeente van inschrijving }
+    doorslaggevend: true
+    acties: [corrigeren]
+    wat_als:
+      nl: >-
+        Erkenning alleen geeft geen gezag als het kind vóór 1 januari 2023 is erkend. Willen jullie samen het
+        gezag? Laat dat samen vastleggen in het gezagsregister bij de rechtbank.
+      en: >-
+        Recognition alone does not give parental authority if the child was recognised before 1 January 2023.
+        Do you want joint authority? Have it recorded together in the authority register (gezagsregister) at the court.
+    herkomst: { bron: scenario brp_gegevens, gecureerd: true }
+  - id: huwelijk_ouders
+    label:
+      nl: "Huwelijk of geregistreerd partnerschap tussen de ouders"
+      en: "Marriage or registered partnership between the parents"
+    pad: [fase_1_aanvraag_en_besluit.brp_gegevens.moeder.huwelijken_partnerschappen, fase_1_gezag_niet_te_bepalen.brp_gegevens.moeder.huwelijken_partnerschappen, fase_1_aanvraag_gegevens_onjuist.brp_gegevens.moeder.huwelijken_partnerschappen, fase_1_aanvraag_gezamenlijk_gezag.brp_gegevens.moeder.huwelijken_partnerschappen]
+    bron: { register: BRP, houder: gemeente van inschrijving }
+    doorslaggevend: true
+    acties: [corrigeren]
+    wat_als:
+      nl: "Waren de ouders getrouwd of geregistreerd partners na de geboorte? Dan klopt dit gegeven niet. Vraag de gemeente het te verbeteren."
+      en: "Were the parents married or registered partners after the birth? Then this is wrong. Ask the municipality to correct it."
+    herkomst: { bron: scenario brp_gegevens, gecureerd: true }
+  - id: gezagsaantekening
+    label:
+      nl: "Aantekening over gezag in het gezagsregister of een uitspraak van de rechter"
+      en: "Note about parental authority in the authority register, or a court ruling"
+    pad: [fase_1_aanvraag_en_besluit.brp_gegevens.minderjarige.indicatie_gezag_minderjarige, fase_1_gezag_niet_te_bepalen.brp_gegevens.minderjarige.indicatie_gezag_minderjarige, fase_1_aanvraag_gegevens_onjuist.brp_gegevens.minderjarige.indicatie_gezag_minderjarige, fase_1_aanvraag_gezamenlijk_gezag.brp_gegevens.minderjarige.indicatie_gezag_minderjarige]
+    bron: { register: BRP en gezagsregister, houder: rechtbank }
+    doorslaggevend: true
+    acties: [corrigeren, aanvullen]
+    wat_als:
+      nl: "Staat er wel iets in het gezagsregister? Stuur ons een uittreksel. Dat vraagt u gratis aan bij de rechtbank."
+      en: "Is there something in the authority register after all? Send us an extract. You can request it free of charge at the court."
+    herkomst: { bron: scenario brp_gegevens, gecureerd: true }
+acties:
+  aanvullen:
+    label: { nl: Ik heb meer informatie, en: I have more information }
+    route: behandelaar
+    accepteert: [verklaring_toestemming, uittreksel_gezagsregister]
+  corrigeren:
+    label: { nl: Dit klopt niet, en: This is not correct }
+    route: gemeente_inschrijving
+    standaard: Terugmelding
+    termijn_stopt: false
+  bezwaar:
+    label: { nl: Ik ben het niet eens, en: I do not agree }
+    route: burgemeester
+    vooringevuld: true
+  beroep:
+    label: { nl: Naar de rechter, en: Go to court }
+    route: rechtbank
+  contact:
+    label: { nl: Ik wil iemand spreken, en: I want to talk to someone }
+    kanalen: [telefoon, terugbelverzoek, balie]
+  status:
+    label: { nl: "Waar staat mijn zaak?", en: "Where is my case?" }
+geschiedenis:
+  grootboek: merkle
+  controlecode: true
+  inzage_log: { standaard: Logboek Dataverwerkingen, bron: proces_audit_trail }
+contact:
+  niveaus:
+    - { niveau: 1, wie: "Team Burgerzaken", kanalen: [telefoon, terugbelverzoek] }
+    - { niveau: 2, wie: Klachtencoördinator gemeente }
+    - niveau: 3
+      wie: Nationale ombudsman
+      wanneer: { nl: na afhandeling van uw klacht door de gemeente, en: after the municipality has handled your complaint }
+    - niveau: 3
+      wie: Advocaat
+      wanneer: { nl: als u naar de rechter gaat, en: if you go to court }
+  hulp: [Juridisch Loket, Informatiepunt Digitale Overheid (bibliotheek)]
+  machtigen: true
+presentatie:
+  talen: [nl, en]
+  huisstijl: rijksdienst
+  niveau: B1
+  vormen: [web, papier, voorlezen]
+  adressen:  # fictional
+    ruben_pietersen: ["Beukenlaan 7", "1234 CD Lindenhout"]
+    lotte_jansen: ["Kastanjestraat 22", "1235 EF Lindenhout"]
+    eva_de_vries: ["Rua Fictícia 18", "1000-000 Lisboa", "Portugal"]
+    daan_bos: ["Wilgenhof 3", "1236 GH Lindenhout"]
+    yusuf_haddad: ["Esdoornplein 11", "1237 JK Lindenhout"]

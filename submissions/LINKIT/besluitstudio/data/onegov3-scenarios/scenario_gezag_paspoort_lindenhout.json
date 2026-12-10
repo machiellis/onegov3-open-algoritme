@@ -1,0 +1,536 @@
+{
+  "scenario_id": "GZG-LHT-2026-001",
+  "titel": "Paspoort voor een kind: vader blijkt geen gezag te hebben",
+  "domein": "Reisdocumenten (Paspoortwet), met de gezagsbepaling uit de BRP API Gezag",
+  "legenda": {
+    "SIM": "Personen, gemeente, data en documenten zijn fictief. BSN's zijn testnummers. De gezagsregel komt uit de openbare specificaties van RvIG; de wettelijke kaders zijn echt."
+  },
+  "zorgvuldigheid": "Gezag raakt aan gevoelige gezinssituaties. Deze casus is bewust gekozen zonder conflict over de zorg voor het kind: de ouders zijn uit elkaar, maar werken samen; het verschil zit in kennis van de regels.",
+  "betrokkenen": {
+    "bestuursorgaan": "Burgemeester van Lindenhout (fictief), uitvoering door team Burgerzaken",
+    "aanvrager": {
+      "naam": "Ruben Pietersen",
+      "bsn": "000000024",
+      "relatie": "vader door erkenning, geen gezag"
+    },
+    "gezaghouder": {
+      "naam": "Lotte Jansen",
+      "bsn": "000000012",
+      "relatie": "moeder, eenhoofdig ouderlijk gezag"
+    },
+    "minderjarige": {
+      "naam": "Noor Jansen",
+      "bsn": "000000036",
+      "leeftijd_bij_aanvraag": 6,
+      "woont_bij": "moeder; omgang bij vader elk tweede weekend en de helft van de vakanties"
+    }
+  },
+  "wettelijk_kader": [
+    "Paspoortwet art. 34 lid 1 (verklaring van toestemming van iedere gezaghouder)",
+    "Paspoortwet art. 34 lid 2 (vervangende toestemming rechter bij weigering door een van de gezaghouders); art. 34 lid 3 (minderjarige vanaf 12 jaar kan dit zelf vragen)",
+    "BW boek 1: gezag bij erkenning vóór en na 1-1-2023; aantekening gezamenlijk gezag in het gezagsregister; verzoek aan de rechter om gezamenlijk gezag",
+    "Awb art. 4:5 (aanvraag buiten behandeling), 3:46, 3:47, 7:12 (motivering), 7:2 (horen), 7:10 (beslistermijn bezwaar), 6:7 (termijnen)"
+  ],
+  "algoritme": {
+    "naam": "De informatievraag Gezag in de BRP API Personen",
+    "eigenaar": "Rijksdienst voor Identiteitsgegevens (RvIG)",
+    "registratie": "Algoritmeregister, LARS 61781447 (laatst gewijzigd 21 oktober 2024)",
+    "broncode_en_regels": "github.com/BRP-API/brp-api-gezag (EUPL 1.2); regels als Gherkin in features/specs",
+    "type": "regelgebaseerd, niet zelflerend",
+    "rol_in_besluit": "Het algoritme neemt geen besluit. Het levert de informatie wie het gezag heeft. De burgemeester gebruikt die om te bepalen wiens toestemming nodig is voor het paspoort.",
+    "menselijke_tussenkomst": "Baliemedewerker ziet de uitkomst; in bezwaar zijn de onderliggende BRP-gegevens nagelopen",
+    "gebruikte_gegevens": [
+      "geboortedatum minderjarige",
+      "ouders en datum ingang familierechtelijke betrekking",
+      "soort ouderschap (geboorte, erkenning, adoptie)",
+      "huwelijk en geregistreerd partnerschap van de ouders",
+      "indicatie gezag minderjarige (gezagsregister, rechterlijke uitspraak)",
+      "curatele, overlijden, verblijf in het buitenland"
+    ],
+    "toegepaste_regel": {
+      "bestand": "features/specs/twee-ouders-geen-relatie.feature",
+      "regel": "Als de ouders na de geboorte van minderjarige niet met elkaar gehuwd zijn (geweest) en geen partnerschap hebben (gehad) en de minderjarige is erkend voor 1 januari 2023 dan heeft de geboortemoeder eenhoofdig ouderlijk gezag",
+      "voorbeeld_in_spec": "Minderjarige is als ongeboren vrucht erkend voor 1 januari 2023"
+    },
+    "ontbrekend_in_registratie": [
+      "Registratie is sinds oktober 2024 niet bijgewerkt (volgens de challenge brief)",
+      "Registratie noemt niet welke besluiten de uitkomst gebruiken, zoals de aanvraag van een reisdocument",
+      "Geen standaardtekst voor de burger die uitlegt dat ouderschap en gezag verschillen, en welke route er is om gezag te regelen"
+    ]
+  },
+  "fase_1_aanvraag_en_besluit": {
+    "aanvraag": {
+      "datum": "2026-04-07",
+      "kanaal": "balie Burgerzaken",
+      "document": "paspoort",
+      "aanvrager": "vader",
+      "minderjarige_aanwezig": true,
+      "verklaring_van_toestemming": "niet bijgevoegd",
+      "reden_aanvraag": "vakantie naar Spanje in juli"
+    },
+    "brp_gegevens": {
+      "minderjarige": {
+        "naam": "Noor Jansen",
+        "bsn": "000000036",
+        "geboortedatum": "2019-08-14",
+        "ingeschreven_in_brp": true,
+        "woonadres": "bij moeder, Lindenhout",
+        "ouder1": {
+          "bsn": "000000012",
+          "ouder_vanaf": "2019-08-14",
+          "soort": "geboortemoeder"
+        },
+        "ouder2": {
+          "bsn": "000000024",
+          "ouder_vanaf": "2019-08-14",
+          "soort": "erkenning als ongeboren vrucht",
+          "datum_erkenning": "2019-03-11"
+        },
+        "indicatie_gezag_minderjarige": null,
+        "adoptie": null,
+        "verblijf_buitenland": null
+      },
+      "moeder": {
+        "naam": "Lotte Jansen",
+        "bsn": "000000012",
+        "meerderjarig": true,
+        "huwelijken_partnerschappen": [],
+        "curatele": false
+      },
+      "vader": {
+        "naam": "Ruben Pietersen",
+        "bsn": "000000024",
+        "meerderjarig": true,
+        "huwelijken_partnerschappen": [],
+        "curatele": false
+      }
+    },
+    "gezagsbepaling": {
+      "api_request": {
+        "type": "RaadpleegMetBurgerservicenummer",
+        "burgerservicenummer": [
+          "000000036"
+        ],
+        "gemeenteVanInschrijving": "(SIM)"
+      },
+      "api_response": {
+        "personen": [
+          {
+            "burgerservicenummer": "000000036",
+            "gezag": [
+              {
+                "type": "EenhoofdigOuderlijkGezag",
+                "minderjarige": {
+                  "burgerservicenummer": "000000036"
+                },
+                "ouder": {
+                  "burgerservicenummer": "000000012"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "afleiding": [
+        {
+          "vraag": "Is de minderjarige ingeschreven in de BRP en woont die in Nederland?",
+          "antwoord": "ja",
+          "gegeven_uit_brp": "verblijfplaats minderjarige"
+        },
+        {
+          "vraag": "Heeft de minderjarige twee juridische ouders?",
+          "antwoord": "ja",
+          "gegeven_uit_brp": "categorie ouder1 en ouder2"
+        },
+        {
+          "vraag": "Staat er een gezagsaantekening (gerechtelijke uitspraak of gezagsregister) bij de minderjarige?",
+          "antwoord": "nee",
+          "gegeven_uit_brp": "indicatie gezag minderjarige",
+          "regel": "BRP-API/brp-api-gezag, features/specs/gerechtelijke-uitspraak.feature"
+        },
+        {
+          "vraag": "Is de minderjarige geadopteerd?",
+          "antwoord": "nee",
+          "gegeven_uit_brp": "gegevens ouders (adoptie)",
+          "regel": "BRP-API/brp-api-gezag, features/specs/twee-ouders-geen-relatie.feature"
+        },
+        {
+          "vraag": "Zijn of waren de ouders met elkaar gehuwd of hadden ze een geregistreerd partnerschap?",
+          "antwoord": "nee",
+          "gegeven_uit_brp": "huwelijk/partnerschap van beide ouders",
+          "regel": "BRP-API/brp-api-gezag, features/specs/twee-ouders-met-relatie.feature (niet van toepassing)"
+        },
+        {
+          "vraag": "Is de minderjarige erkend vóór 1 januari 2023?",
+          "antwoord": "ja, erkend op 11-03-2019 (als ongeboren vrucht)",
+          "gegeven_uit_brp": "ouder2: datum ingang familierechtelijke betrekking en soort (erkenning)",
+          "regel": "Regel: Als de ouders na de geboorte van minderjarige niet met elkaar gehuwd zijn (geweest) en geen partnerschap hebben (gehad) en de minderjarige is erkend voor 1 januari 2023 dan heeft de geboortemoeder eenhoofdig ouderlijk gezag"
+        }
+      ]
+    },
+    "ambtenaar_input": {
+      "besluittype": "aanvraag reisdocument minderjarige buiten behandeling gesteld",
+      "wettelijke_grondslag": [
+        "Paspoortwet art. 34 lid 1",
+        "Awb art. 4:5"
+      ],
+      "uitkomst": "aanvraag niet in behandeling genomen",
+      "rol_algoritme": "BRP API Gezag geeft eenhoofdig ouderlijk gezag bij de moeder; daaruit volgt wiens toestemming nodig is",
+      "kernoverwegingen": [
+        "Toestemming van iedere gezaghouder is nodig",
+        "Alleen de moeder heeft gezag: erkenning vóór 1-1-2023, ouders niet gehuwd, geen gezagsaantekening",
+        "Hersteltermijn van 2 weken geboden; geen verklaring ontvangen; moeder geeft op dit moment geen toestemming",
+        "Wijs de vader op de routes om gezag te regelen"
+      ]
+    },
+    "proces_audit_trail": [
+      {
+        "stap": 1,
+        "datum": "2026-04-07",
+        "actie": "Aanvraag aan de balie",
+        "resultaat": "geen verklaring van toestemming"
+      },
+      {
+        "stap": 2,
+        "datum": "2026-04-07",
+        "actie": "Gezag opgevraagd via BRP API Gezag",
+        "resultaat": {
+          "personen": [
+            {
+              "burgerservicenummer": "000000036",
+              "gezag": [
+                {
+                  "type": "EenhoofdigOuderlijkGezag",
+                  "minderjarige": {
+                    "burgerservicenummer": "000000036"
+                  },
+                  "ouder": {
+                    "burgerservicenummer": "000000012"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "stap": 3,
+        "datum": "2026-04-07",
+        "actie": "Hersteltermijn geboden",
+        "resultaat": "verklaring nasturen tot en met 21-04-2026"
+      },
+      {
+        "stap": 4,
+        "datum": "2026-04-15",
+        "actie": "Reactie moeder ontvangen",
+        "resultaat": "op dit moment geen toestemming"
+      },
+      {
+        "stap": 5,
+        "datum": "2026-04-28",
+        "actie": "Besluit",
+        "resultaat": "aanvraag buiten behandeling"
+      }
+    ],
+    "uitkomst": {
+      "besluit": "aanvraag buiten behandeling",
+      "datum": "2026-04-28"
+    },
+    "communicatie": [
+      {
+        "document": "Notitie baliemedewerker",
+        "tekst": "Notitie baliemedewerker Burgerzaken (7 april 2026, 10:42)\nAanvraag paspoort voor Noor Jansen (6 jaar), aangevraagd door vader Ruben Pietersen. Noor is aanwezig.\nGezag opgevraagd via BRP API Gezag: eenhoofdig ouderlijk gezag bij moeder Lotte Jansen.\nDe vader heeft geen verklaring van toestemming van de moeder bij zich. Hij gaf aan zelf gezag te hebben, omdat hij Noor heeft erkend.\nUitgelegd dat voor de aanvraag een verklaring van toestemming van de gezaghouder nodig is. Formulier meegegeven. De aanvraag is aangehouden; de vader kan de verklaring binnen 2 weken nasturen.\n",
+        "intern": true,
+        "ontvangers": []
+      },
+      {
+        "document": "Verzoek aanvullen aanvraag",
+        "tekst": "Aanvullen van uw aanvraag\n\nAan: de heer R. Pietersen\nDatum: 7 april 2026\nKenmerk: RD-SIM-2026-0877\nOnderwerp: aanvraag paspoort voor Noor Jansen\n\nGeachte heer Pietersen,\n\nU heeft vandaag een paspoort aangevraagd voor Noor. Voor een kind jonger dan 18 jaar is toestemming nodig van iedereen die het gezag over het kind heeft.\n\nWij hebben in de Basisregistratie Personen (BRP) gekeken wie het gezag over Noor heeft. Daaruit blijkt dat alleen mevrouw L. Jansen het gezag heeft.\n\nWat vragen wij van u?\nStuur ons uiterlijk 21 april 2026 een ingevulde verklaring van toestemming van mevrouw Jansen, met een kopie van haar identiteitsbewijs. Het formulier heeft u meegekregen.\n\nWat gebeurt er als wij de verklaring niet ontvangen?\nDan kunnen wij uw aanvraag niet behandelen.\n\nMet vriendelijke groet,\nnamens de burgemeester van Lindenhout,\nteam Burgerzaken\n",
+        "ontvangers": [
+          {
+            "burger": "ruben_pietersen",
+            "rol_bij_ontvangst": "aanvrager (zonder gezag)"
+          }
+        ]
+      },
+      {
+        "document": "E-mail moeder over toestemming",
+        "tekst": "E-mail van mevrouw L. Jansen aan team Burgerzaken (15 april 2026)\nRuben vroeg mij het toestemmingsformulier te tekenen. Dat doe ik op dit moment niet. Ik wil eerst met hem afspreken waar ze naartoe gaan, hoe lang en wanneer Noor terug is. Daar zijn we nog niet uit.\n",
+        "ontvangers": []
+      },
+      {
+        "document": "Besluit op aanvraag",
+        "tekst": "Besluit op uw aanvraag voor een paspoort\n\nAan: de heer R. Pietersen\nDatum: 28 april 2026\nKenmerk: RD-SIM-2026-0877\nOnderwerp: aanvraag paspoort voor Noor Jansen\n\nGeachte heer Pietersen,\n\nOp 7 april 2026 heeft u een paspoort aangevraagd voor Noor. Wij behandelen uw aanvraag niet verder. Hieronder leest u waarom.\n\nWat is er nodig om een paspoort voor een kind aan te vragen?\nVoor een kind jonger dan 18 jaar is toestemming nodig van iedereen die het gezag over het kind heeft. Dat staat in artikel 34 van de Paspoortwet.\n\nWie heeft het gezag over Noor?\nWij hebben dat opgevraagd in de BRP. De BRP leidt het gezag af uit de gegevens die zijn vastgelegd. Voor Noor zijn dat deze gegevens:\n- Noor is geboren op 14 augustus 2019.\n- U heeft Noor erkend op 11 maart 2019, voor haar geboorte.\n- U en mevrouw Jansen zijn niet met elkaar getrouwd geweest en hebben geen geregistreerd partnerschap gehad.\n- Er staat geen aantekening van gezamenlijk gezag in het gezagsregister en er is geen uitspraak van de rechter over het gezag.\n\nDaarvoor geldt deze regel: als een kind voor 1 januari 2023 is erkend en de ouders niet getrouwd waren of geen geregistreerd partnerschap hadden, heeft alleen de moeder het gezag. Daarom heeft alleen mevrouw Jansen het gezag over Noor. Haar toestemming is nodig.\n\nWat is er gebeurd?\nOp 7 april hebben wij u gevraagd om binnen 2 weken een verklaring van toestemming van mevrouw Jansen te sturen. Die hebben wij niet ontvangen. Mevrouw Jansen heeft ons laten weten dat zij op dit moment geen toestemming geeft.\n\nOnze beslissing\nUw aanvraag is niet compleet. Daarom behandelen wij haar niet verder (artikel 4:5 Algemene wet bestuursrecht).\n\nWat kunt u doen?\n- Wilt u met mevrouw Jansen samen het gezag over Noor hebben? Als jullie het daarover eens zijn, kunnen jullie dat samen laten vastleggen in het gezagsregister. Dat regelt u bij de rechtbank.\n- Is mevrouw Jansen het daar niet mee eens? Dan kunt u de rechter vragen om u samen het gezag te geven.\n- Geeft mevrouw Jansen later wel toestemming? Dan kunt u een nieuwe aanvraag doen.\n- Denkt u dat een gegeven over u of Noor in de BRP niet klopt? Dan kunt u bij ons vragen om dat gegeven te verbeteren.\n\nBent u het niet eens met dit besluit?\nDan kunt u binnen 6 weken na de datum van deze brief bezwaar maken bij de burgemeester.\n\nMet vriendelijke groet,\nnamens de burgemeester van Lindenhout,\nteam Burgerzaken\n",
+        "ontvangers": [
+          {
+            "burger": "ruben_pietersen",
+            "rol_bij_ontvangst": "aanvrager (zonder gezag)"
+          }
+        ]
+      }
+    ]
+  },
+  "fase_2_bezwaar": {
+    "datum": "2026-05-12",
+    "indiener": "R. Pietersen",
+    "gevraagd": "alsnog een paspoort verstrekken",
+    "gronden": [
+      {
+        "nr": 1,
+        "grond": "erkenning vóór de geboorte, dus gezag"
+      },
+      {
+        "nr": 2,
+        "grond": "zorgt mee (omgang, alimentatie)"
+      },
+      {
+        "nr": 3,
+        "grond": "BRP-gegevens kloppen volgens hem niet"
+      },
+      {
+        "nr": 4,
+        "grond": "geboekte vakantie in juli"
+      }
+    ],
+    "communicatie": [
+      {
+        "document": "Bezwaarschrift",
+        "tekst": "Bezwaarschrift\nVan: R. Pietersen\nAan: de burgemeester van Lindenhout\nDatum: 12 mei 2026\nBetreft: besluit van 28 april 2026, kenmerk RD-SIM-2026-0877\n\nGeachte burgemeester,\n\nIk maak bezwaar tegen uw besluit om mijn aanvraag voor een paspoort voor mijn dochter Noor niet te behandelen.\n\n1. Ik heb Noor al voor haar geboorte erkend. Ik ben haar vader en sta zo ook in de BRP. Dan heb ik toch ook gezag?\n2. Noor is elk tweede weekend en de helft van de vakanties bij mij. Ik betaal alimentatie. Ik zorg net zo goed voor haar als haar moeder.\n3. Volgens mij klopt er iets niet in de BRP. Lotte en ik dachten altijd dat we samen het gezag hadden.\n4. Ik heb voor juli een vakantie naar Spanje geboekt met Noor. Zonder paspoort gaat die niet door. Dat is niet eerlijk tegenover Noor.\n\nIk vraag u alsnog een paspoort te verstrekken.\n\nMet vriendelijke groet,\nRuben Pietersen\n",
+        "ontvangers": [
+          {
+            "burger": "lotte_jansen",
+            "rol_bij_ontvangst": "belanghebbende_bij_bezwaar_van_ander"
+          }
+        ]
+      },
+      {
+        "document": "Ontvangstbevestiging bezwaar",
+        "tekst": "Ontvangstbevestiging bezwaar\n\nGeachte heer Pietersen,\n\nWij hebben uw bezwaarschrift van 12 mei 2026 ontvangen.\nKenmerk: BZW-SIM-2026-0201\n\nWat gebeurt er nu?\nU wordt uitgenodigd voor een gesprek (hoorzitting). Daar kunt u uw bezwaar toelichten. Omdat het gaat over het gezag over Noor, nodigen wij ook mevrouw Jansen uit. Zij heeft het gezag over Noor en heeft daarom belang bij deze zaak.\nWij beslissen binnen 6 weken na het einde van de bezwaartermijn. Die termijn kunnen wij met 6 weken verlengen.\n\nMet vriendelijke groet,\nGemeente Lindenhout, team Juridische Zaken\n",
+        "ontvangers": [
+          {
+            "burger": "ruben_pietersen",
+            "rol_bij_ontvangst": "bezwaarmaker"
+          },
+          {
+            "burger": "lotte_jansen",
+            "rol_bij_ontvangst": "belanghebbende_bij_bezwaar_van_ander"
+          }
+        ]
+      },
+      {
+        "document": "Schriftelijke reactie moeder",
+        "tekst": "Schriftelijke reactie van mevrouw L. Jansen (3 juni 2026)\nIk kom niet naar de hoorzitting. Ik wil niet dat dit tussen Ruben en mij in staat. Ik wist zelf ook niet dat Ruben geen gezag had. Ik weiger de toestemming niet voor altijd, maar ik wil eerst duidelijke afspraken over de reis. Ik sta ervoor open om samen het gezag te laten vastleggen.\n",
+        "ontvangers": [
+          {
+            "burger": "ruben_pietersen",
+            "rol_bij_ontvangst": "bezwaarmaker"
+          }
+        ]
+      }
+    ]
+  },
+  "fase_3_beslissing_op_bezwaar": {
+    "ambtenaar_input": {
+      "besluittype": "beslissing op bezwaar",
+      "wettelijke_grondslag": [
+        "Awb art. 7:11 en 7:12",
+        "Paspoortwet art. 34"
+      ],
+      "uitkomst": "ongegrond; besluit blijft staan",
+      "hoorzitting": "gehouden op 2026-06-09; moeder schriftelijk gereageerd",
+      "kernoverwegingen": [
+        "Grond 1: ouderschap is niet hetzelfde als gezag; erkenning in 2019 gaf geen gezag",
+        "Grond 2: zorg, omgang en alimentatie bepalen het gezag niet",
+        "Grond 3: BRP-gegevens nagelopen en juist; geen gezagsaantekening",
+        "Grond 4: geen ruimte om zonder toestemming van de gezaghouder te verstrekken",
+        "Wijs op de routes: gezagsregister (moeder staat ervoor open), nieuwe aanvraag met toestemming, of verzoek aan de rechter"
+      ],
+      "signaal_naar_algoritme_eigenaar": [
+        "Uitkomst 'EenhoofdigOuderlijkGezag' bevat geen toelichting waarom de andere ouder geen gezag heeft; voeg die toe als regel 'erkend vóór 1-1-2023' van toepassing is",
+        "Registratie: noem reisdocumenten als besluit dat de uitkomst gebruikt"
+      ]
+    },
+    "proces_audit_trail": [
+      {
+        "stap": 1,
+        "datum": "2026-05-13",
+        "actie": "Ontvankelijkheid",
+        "resultaat": "tijdig, belanghebbende"
+      },
+      {
+        "stap": 2,
+        "datum": "2026-05-13",
+        "actie": "Moeder geïnformeerd en uitgenodigd als belanghebbende"
+      },
+      {
+        "stap": 3,
+        "datum": "2026-05-20",
+        "actie": "BRP-gegevens nagelopen",
+        "resultaat": "erkenning 11-03-2019; geen huwelijk of partnerschap; geen gezagsaantekening; uitkomst juist"
+      },
+      {
+        "stap": 4,
+        "datum": "2026-06-09",
+        "actie": "Hoorzitting",
+        "resultaat": "zie verslag"
+      },
+      {
+        "stap": 5,
+        "datum": "2026-06-23",
+        "actie": "Beslissing",
+        "resultaat": "ongegrond"
+      }
+    ],
+    "uitkomst": {
+      "besluit": "bezwaar ongegrond",
+      "datum": "2026-06-23",
+      "rechtsmiddel": "beroep bij de rechtbank binnen 6 weken"
+    },
+    "communicatie": [
+      {
+        "document": "Verslag hoorzitting",
+        "tekst": "Verslag hoorzitting (9 juni 2026)\nAanwezig: de heer R. Pietersen; namens de burgemeester: mevrouw D. Smit (juridisch medewerker) en de heer K. Bos (team Burgerzaken). Mevrouw Jansen heeft schriftelijk gereageerd.\n\nDe heer Pietersen: hij was ervan overtuigd dat hij gezag had, omdat hij Noor heeft erkend en in de BRP als vader staat. Hij vindt het onbegrijpelijk dat een computer bepaalt of hij voor zijn kind mag zorgen. De vakantie begint op 18 juli.\nDe heer Bos: de BRP API Gezag leidt het gezag af uit de vastgelegde gegevens. Wij hebben die gegevens nagelopen: erkenning op 11-03-2019, geen huwelijk of partnerschap, geen gezagsaantekening. Voor kinderen die vóór 1 januari 2023 zijn erkend, krijgt de vader niet vanzelf gezag. Dat is pas zo sinds een wetswijziging per 1 januari 2023.\nMevrouw Smit: de burgemeester heeft geen ruimte om zonder toestemming van de gezaghouder een paspoort te verstrekken. Een vader zonder gezag kan ook niet zelf de rechter om vervangende toestemming vragen.\nDe heer Pietersen vraagt hoe hij het gezag kan regelen. Uitgelegd: samen met mevrouw Jansen een aantekening laten maken in het gezagsregister; mevrouw Jansen heeft laten weten daarvoor open te staan.\n",
+        "ontvangers": [
+          {
+            "burger": "ruben_pietersen",
+            "rol_bij_ontvangst": "bezwaarmaker"
+          },
+          {
+            "burger": "lotte_jansen",
+            "rol_bij_ontvangst": "belanghebbende_bij_bezwaar_van_ander"
+          }
+        ]
+      },
+      {
+        "document": "Beslissing op bezwaar",
+        "tekst": "Beslissing op uw bezwaar\n\nAan: de heer R. Pietersen\nDatum: 23 juni 2026\nKenmerk: BZW-SIM-2026-0201\nOnderwerp: paspoort voor Noor Jansen\n\nGeachte heer Pietersen,\n\nU heeft bezwaar gemaakt tegen ons besluit om uw aanvraag voor een paspoort voor Noor niet te behandelen. U vroeg ons alsnog een paspoort te verstrekken. Dat kunnen wij niet doen. Uw bezwaar is ongegrond. Hieronder leggen wij uit waarom, en wat u wel kunt doen.\n\nUw punten\n\n1. U heeft Noor erkend, dus u denkt dat u gezag heeft\nDoor de erkenning bent u de juridische vader van Noor. Maar vader zijn en gezag hebben zijn twee verschillende dingen. Gezag betekent dat u beslissingen over Noor mag nemen, zoals over een paspoort.\nSinds 1 januari 2023 krijgen ongetrouwde ouders bij een erkenning automatisch samen het gezag. Noor is erkend in 2019. Voor kinderen die toen erkend zijn, geldt de oude regel: alleen de moeder heeft dan het gezag, tenzij de ouders het gezamenlijk gezag hebben laten vastleggen.\n\n2. U zorgt net zo goed voor Noor\nDat nemen wij van u aan. De zorg voor Noor, de omgangsregeling en de alimentatie zijn belangrijk, maar zij bepalen niet wie het gezag heeft. Dat hangt alleen af van de wet en van wat is vastgelegd.\n\n3. U denkt dat er iets niet klopt in de BRP\nWij hebben de gegevens gecontroleerd. In de BRP staat:\n- uw erkenning van Noor op 11 maart 2019;\n- dat u en mevrouw Jansen niet getrouwd zijn geweest en geen geregistreerd partnerschap hebben gehad;\n- geen aantekening van gezamenlijk gezag in het gezagsregister.\nDeze gegevens kloppen met wat u en mevrouw Jansen ons hebben verteld. Ook mevrouw Jansen wist niet dat u geen gezag had. Dat komt vaker voor. De uitkomst is dus juist volgens de regels.\n\n4. De vakantie in juli\nWij begrijpen dat dit vervelend is voor u en voor Noor. De burgemeester mag alleen een paspoort voor een kind verstrekken als iedereen met gezag toestemming geeft. Wij hebben daarin geen ruimte om anders te beslissen.\n\nWat kunt u nu doen?\n- Mevrouw Jansen heeft laten weten dat zij openstaat voor samen gezag. U kunt samen bij de rechtbank vragen om gezamenlijk gezag te laten vastleggen in het gezagsregister. Daarna is ook uw toestemming nodig voor beslissingen zoals een paspoort.\n- Geeft mevrouw Jansen toestemming voor het paspoort, bijvoorbeeld als jullie afspraken over de reis hebben gemaakt? Dan kunt u meteen een nieuwe aanvraag doen.\n- Komen jullie er samen niet uit? Dan kunt u de rechter vragen om u samen het gezag te geven.\n\nOnze beslissing\nUw bezwaar is ongegrond. Ons besluit van 28 april 2026 blijft staan.\n\nBent u het niet eens met deze beslissing?\nDan kunt u binnen 6 weken na de datum van deze brief beroep instellen bij de rechtbank.\n\nMet vriendelijke groet,\nde burgemeester van Lindenhout\n\nEen kopie van deze brief gaat naar mevrouw L. Jansen.\n",
+        "ontvangers": [
+          {
+            "burger": "ruben_pietersen",
+            "rol_bij_ontvangst": "ontvanger_beslissing_op_bezwaar"
+          },
+          {
+            "burger": "lotte_jansen",
+            "rol_bij_ontvangst": "gezaghouder (kopie)"
+          }
+        ]
+      }
+    ]
+  },
+  "burgercontext_schema": {
+    "doel": "Beschrijft de positie van elke burger per fase, zodat een burger-persona-agent kan reageren vanuit die rol. Bevat alleen feiten uit de casus; persoonlijkheid en houding komen uit de persona.",
+    "velden": {
+      "rol": "ontvanger_ambtshalve_besluit | aanvrager | vergunninghouder | derde_belanghebbende | bezwaarmaker | belanghebbende_bij_bezwaar_van_ander | ontvanger_beslissing_op_bezwaar",
+      "initiatief": "wie zette het proces in gang: burger zelf, gemeente, of een ander",
+      "wat_wil_de_burger": "gewenste uitkomst in deze fase",
+      "wat_staat_op_het_spel": "concreet belang (geld, woning, tijd, gezin, relatie)",
+      "informatiepositie": "wat de burger op dit moment weet en wat niet",
+      "omkeerbaarheid_en_tijdsdruk": "termijnen, wat al in gang is gezet, wat er gebeurt als de burger niets doet",
+      "relatie_tot_andere_partijen": "verhouding tot gemeente en andere burgers in de casus",
+      "ontvangt_in_deze_fase": "documenten die de burger in deze fase krijgt"
+    }
+  },
+  "burgercontext": {
+    "burgers": {
+      "ruben_pietersen": {
+        "beschrijving": "Vader van Noor door erkenning in 2019. Nooit getrouwd met de moeder; ze zijn uit elkaar. Noor is elk tweede weekend en de helft van de vakanties bij hem. Hij betaalt alimentatie.",
+        "fases": {
+          "fase_1_aanvraag_en_besluit": {
+            "rol": "aanvrager (zonder gezag)",
+            "initiatief": "burger zelf",
+            "wat_wil_de_burger": "een paspoort voor Noor, voor de vakantie in juli",
+            "wat_staat_op_het_spel": "een geboekte vakantie met zijn dochter; zijn beeld van zichzelf als gelijkwaardige ouder",
+            "informatiepositie": "Denkt gezag te hebben door de erkenning. Weet niet dat de regel per 1-1-2023 is veranderd en niet dat er een gezagsregister bestaat. Hoort aan de balie voor het eerst dat hij geen gezag heeft.",
+            "omkeerbaarheid_en_tijdsdruk": "Vakantie op 18 juli. Hersteltermijn van 2 weken. Zonder toestemming van de moeder komt er geen paspoort.",
+            "relatie_tot_andere_partijen": "Afhankelijk van de toestemming van de moeder; de gemeente is de boodschapper van een uitkomst uit de BRP.",
+            "ontvangt_in_deze_fase": [
+              "Verzoek aanvullen aanvraag",
+              "Besluit op aanvraag"
+            ]
+          },
+          "fase_2_bezwaar": {
+            "rol": "bezwaarmaker",
+            "initiatief": "burger zelf",
+            "wat_wil_de_burger": "alsnog een paspoort; en erkenning dat hij net zo goed ouder is",
+            "wat_staat_op_het_spel": "de vakantie; zijn positie als ouder; de verhouding met de moeder",
+            "informatiepositie": "Kent nu de regel uit het besluit, maar gelooft dat de BRP niet klopt. Weet niet dat hij zelf geen vervangende toestemming kan vragen.",
+            "omkeerbaarheid_en_tijdsdruk": "Bezwaar duurt weken; de vakantie komt dichterbij.",
+            "relatie_tot_andere_partijen": "De moeder wordt als belanghebbende bij zijn bezwaar betrokken.",
+            "ontvangt_in_deze_fase": [
+              "Ontvangstbevestiging bezwaar"
+            ]
+          },
+          "fase_3_beslissing_op_bezwaar": {
+            "rol": "ontvanger_beslissing_op_bezwaar",
+            "initiatief": "gemeente",
+            "wat_wil_de_burger": "weten hoe hij het gezag alsnog regelt, en of de vakantie nog door kan gaan",
+            "wat_staat_op_het_spel": "de vakantie (over 3,5 week); gezag voor de toekomst",
+            "informatiepositie": "Kent de routes: gezagsregister, nieuwe aanvraag met toestemming, rechter. Weet dat de moeder openstaat voor gezamenlijk gezag.",
+            "omkeerbaarheid_en_tijdsdruk": "Beroep kan binnen 6 weken, maar verandert de regel niet. De snelste route loopt via de moeder.",
+            "relatie_tot_andere_partijen": "De oplossing ligt bij afspraken met de moeder, niet bij de gemeente.",
+            "ontvangt_in_deze_fase": [
+              "Verslag hoorzitting",
+              "Beslissing op bezwaar"
+            ]
+          }
+        }
+      },
+      "lotte_jansen": {
+        "beschrijving": "Moeder van Noor; heeft volgens de BRP alleen het gezag. Noor woont bij haar.",
+        "fases": {
+          "fase_1_aanvraag_en_besluit": {
+            "rol": "gezaghouder wiens toestemming nodig is (geen aanvrager)",
+            "initiatief": "niet van haar; de vader vraagt aan",
+            "wat_wil_de_burger": "eerst afspraken over de reis: waarheen, hoe lang, wanneer Noor terug is",
+            "wat_staat_op_het_spel": "zicht op waar haar dochter is; de verhouding met de vader",
+            "informatiepositie": "Wist zelf niet dat zij alleen het gezag heeft. Hoort het via de vader.",
+            "omkeerbaarheid_en_tijdsdruk": "Haar toestemming kan later alsnog; ze voelt de druk van de geboekte vakantie.",
+            "relatie_tot_andere_partijen": "Haar beslissing blokkeert de aanvraag van de vader. Ze krijgt zelf geen besluit van de gemeente.",
+            "ontvangt_in_deze_fase": [
+              "Toestemmingsformulier (via de vader)"
+            ]
+          },
+          "fase_2_bezwaar": {
+            "rol": "belanghebbende_bij_bezwaar_van_ander",
+            "initiatief": "de vader",
+            "wat_wil_de_burger": "dat het niet tussen haar en de vader komt; openheid over gezamenlijk gezag",
+            "wat_staat_op_het_spel": "de samenwerking als ouders",
+            "informatiepositie": "Kent het bezwaarschrift. Wordt uitgenodigd voor de hoorzitting.",
+            "omkeerbaarheid_en_tijdsdruk": "Ze kan op elk moment alsnog toestemming geven.",
+            "relatie_tot_andere_partijen": "Formeel aan de andere kant van het bezwaar, inhoudelijk niet tegen de vader.",
+            "ontvangt_in_deze_fase": [
+              "Ontvangstbevestiging bezwaar (uitnodiging als belanghebbende)"
+            ]
+          },
+          "fase_3_beslissing_op_bezwaar": {
+            "rol": "gezaghouder, ontvangt een kopie van de beslissing",
+            "initiatief": "gemeente",
+            "wat_wil_de_burger": "duidelijkheid over hoe ze samen het gezag kunnen regelen",
+            "wat_staat_op_het_spel": "de verhouding met de vader en wie straks mee beslist over Noor",
+            "informatiepositie": "Leest in de beslissing dat haar openheid voor gezamenlijk gezag is genoemd.",
+            "omkeerbaarheid_en_tijdsdruk": "Gezamenlijk gezag laten vastleggen kan zonder rechter als ze het samen eens zijn.",
+            "relatie_tot_andere_partijen": "Haar toestemming of medewerking is de snelste weg voor de vader.",
+            "ontvangt_in_deze_fase": [
+              "Beslissing op bezwaar (kopie)"
+            ]
+          }
+        }
+      },
+      "noor_jansen": {
+        "beschrijving": "Dochter, 6 jaar bij de aanvraag. Secundair betrokken: over haar wordt beslist, zij is geen partij.",
+        "fases": {
+          "alle_fases": {
+            "rol": "minderjarige over wie het besluit gaat",
+            "initiatief": "geen",
+            "wat_wil_de_burger": "op vakantie met haar vader",
+            "wat_staat_op_het_spel": "de vakantie; rust tussen haar ouders",
+            "informatiepositie": "Was bij de aanvraag aan de balie. Kent de procedure niet.",
+            "omkeerbaarheid_en_tijdsdruk": "Onder de 12 jaar kan zij niet zelf om vervangende toestemming vragen.",
+            "relatie_tot_andere_partijen": "Woont bij moeder, is regelmatig bij vader.",
+            "ontvangt_in_deze_fase": []
+          }
+        }
+      }
+    }
+  }
+}

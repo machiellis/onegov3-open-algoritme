@@ -1,0 +1,905 @@
+{
+  "SimResult": {
+    "$defs": {
+      "Bevinding": {
+        "properties": {
+          "scenarioId": {
+            "title": "Scenarioid",
+            "type": "string"
+          },
+          "burgerId": {
+            "title": "Burgerid",
+            "type": "string"
+          },
+          "fase": {
+            "title": "Fase",
+            "type": "string"
+          },
+          "persona": {
+            "title": "Persona",
+            "type": "string"
+          },
+          "sectie": {
+            "title": "Sectie",
+            "type": "string"
+          },
+          "zin": {
+            "default": "",
+            "title": "Zin",
+            "type": "string"
+          },
+          "vraag": {
+            "default": "",
+            "title": "Vraag",
+            "type": "string"
+          },
+          "antwoord": {
+            "default": "",
+            "title": "Antwoord",
+            "type": "string"
+          },
+          "score": {
+            "$ref": "#/$defs/Score"
+          },
+          "bump": {
+            "anyOf": [
+              {
+                "enum": [
+                  "jargon",
+                  "doodlopend",
+                  "termijn_gemist",
+                  "feit_gemist",
+                  "route_onduidelijk"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Bump"
+          },
+          "suggestie": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Suggestie"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "scenarioId",
+          "burgerId",
+          "fase",
+          "persona",
+          "sectie",
+          "score"
+        ],
+        "title": "Bevinding",
+        "type": "object"
+      },
+      "Run": {
+        "properties": {
+          "id": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "engine": {
+            "default": "onbekend",
+            "title": "Engine",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "profielId": {
+            "pattern": "^[a-z0-9-]{1,64}$",
+            "title": "Profielid",
+            "type": "string"
+          },
+          "profielVersie": {
+            "title": "Profielversie",
+            "type": "integer"
+          },
+          "variant": {
+            "enum": [
+              "origineel",
+              "profiel"
+            ],
+            "title": "Variant",
+            "type": "string"
+          },
+          "gestart": {
+            "format": "date-time",
+            "title": "Gestart",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "model",
+          "profielId",
+          "profielVersie",
+          "variant",
+          "gestart"
+        ],
+        "title": "Run",
+        "type": "object"
+      },
+      "Score": {
+        "properties": {
+          "begrijpen": {
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Begrijpen",
+            "type": "number"
+          },
+          "vertrouwen": {
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Vertrouwen",
+            "type": "number"
+          },
+          "handelen": {
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Handelen",
+            "type": "number"
+          },
+          "steun": {
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Steun",
+            "type": "number"
+          }
+        },
+        "required": [
+          "begrijpen",
+          "vertrouwen",
+          "handelen",
+          "steun"
+        ],
+        "title": "Score",
+        "type": "object"
+      },
+      "Suggestie": {
+        "properties": {
+          "pad": {
+            "title": "Pad",
+            "type": "string"
+          },
+          "nieuw": {
+            "title": "Nieuw",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pad",
+          "nieuw"
+        ],
+        "title": "Suggestie",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "run": {
+        "$ref": "#/$defs/Run"
+      },
+      "bevindingen": {
+        "items": {
+          "$ref": "#/$defs/Bevinding"
+        },
+        "title": "Bevindingen",
+        "type": "array"
+      }
+    },
+    "required": [
+      "run",
+      "bevindingen"
+    ],
+    "title": "SimResult",
+    "type": "object"
+  },
+  "SimInput": {
+    "$defs": {
+      "ActieRegel": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Route"
+          },
+          "standaard": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Standaard"
+          },
+          "termijn_stopt": {
+            "default": false,
+            "title": "Termijn Stopt",
+            "type": "boolean"
+          },
+          "kanalen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kanalen",
+            "type": "array"
+          },
+          "accepteert": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Accepteert",
+            "type": "array"
+          },
+          "vooringevuld": {
+            "default": false,
+            "title": "Vooringevuld",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "ActieRegel",
+        "type": "object"
+      },
+      "AlgoritmeRegel": {
+        "properties": {
+          "naam": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Naam"
+          },
+          "eigenaar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Eigenaar"
+          },
+          "rol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Rol"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Type"
+          },
+          "register_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Register Url"
+          },
+          "regels_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Regels Url"
+          },
+          "echt_of_sim": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Echt Of Sim"
+          }
+        },
+        "title": "AlgoritmeRegel",
+        "type": "object"
+      },
+      "Bron": {
+        "properties": {
+          "zin": {
+            "title": "Zin",
+            "type": "string"
+          },
+          "soort": {
+            "enum": [
+              "feit",
+              "regel",
+              "sjabloon"
+            ],
+            "title": "Soort",
+            "type": "string"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zin",
+          "soort",
+          "ref"
+        ],
+        "title": "Bron",
+        "type": "object"
+      },
+      "ContactRegel": {
+        "properties": {
+          "niveau": {
+            "title": "Niveau",
+            "type": "integer"
+          },
+          "wie": {
+            "title": "Wie",
+            "type": "string"
+          },
+          "kanalen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kanalen",
+            "type": "array"
+          },
+          "wanneer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wanneer"
+          }
+        },
+        "required": [
+          "niveau",
+          "wie"
+        ],
+        "title": "ContactRegel",
+        "type": "object"
+      },
+      "Document": {
+        "properties": {
+          "document": {
+            "title": "Document",
+            "type": "string"
+          },
+          "tekst": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Tekst"
+          },
+          "inhoud": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {},
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Inhoud"
+          },
+          "intern": {
+            "default": false,
+            "title": "Intern",
+            "type": "boolean"
+          },
+          "ontvangers": {
+            "items": {
+              "$ref": "#/$defs/Ontvanger"
+            },
+            "title": "Ontvangers",
+            "type": "array"
+          },
+          "bron": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Bron"
+          }
+        },
+        "required": [
+          "document"
+        ],
+        "title": "Document",
+        "type": "object"
+      },
+      "ExplanationRecord": {
+        "properties": {
+          "scenario_id": {
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "burger_id": {
+            "title": "Burger Id",
+            "type": "string"
+          },
+          "fase_id": {
+            "title": "Fase Id",
+            "type": "string"
+          },
+          "profiel_id": {
+            "title": "Profiel Id",
+            "type": "string"
+          },
+          "profiel_versie": {
+            "title": "Profiel Versie",
+            "type": "integer"
+          },
+          "taal": {
+            "title": "Taal",
+            "type": "string"
+          },
+          "fallback": {
+            "default": false,
+            "title": "Fallback",
+            "type": "boolean"
+          },
+          "bestuursorgaan": {
+            "default": "",
+            "title": "Bestuursorgaan",
+            "type": "string"
+          },
+          "kernzin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Kernzin"
+          },
+          "uitkomst": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Uitkomst"
+          },
+          "doorslaggevend": {
+            "items": {
+              "$ref": "#/$defs/FeitRegel"
+            },
+            "title": "Doorslaggevend",
+            "type": "array"
+          },
+          "overige_gegevens": {
+            "items": {
+              "$ref": "#/$defs/FeitRegel"
+            },
+            "title": "Overige Gegevens",
+            "type": "array"
+          },
+          "documenten": {
+            "items": {
+              "$ref": "#/$defs/Document"
+            },
+            "title": "Documenten",
+            "type": "array"
+          },
+          "acties": {
+            "items": {
+              "$ref": "#/$defs/ActieRegel"
+            },
+            "title": "Acties",
+            "type": "array"
+          },
+          "termijn": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TermijnRegel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "tijdlijn": {
+            "items": {
+              "$ref": "#/$defs/TijdlijnStap"
+            },
+            "title": "Tijdlijn",
+            "type": "array"
+          },
+          "contact": {
+            "items": {
+              "$ref": "#/$defs/ContactRegel"
+            },
+            "title": "Contact",
+            "type": "array"
+          },
+          "hulp": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hulp",
+            "type": "array"
+          },
+          "machtigen": {
+            "default": false,
+            "title": "Machtigen",
+            "type": "boolean"
+          },
+          "inzage": {
+            "items": {
+              "$ref": "#/$defs/InzageRegel"
+            },
+            "title": "Inzage",
+            "type": "array"
+          },
+          "algoritme": {
+            "$ref": "#/$defs/AlgoritmeRegel"
+          },
+          "verantwoording": {
+            "items": {
+              "$ref": "#/$defs/Bron"
+            },
+            "title": "Verantwoording",
+            "type": "array"
+          },
+          "labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Labels",
+            "type": "object"
+          },
+          "controlecode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Controlecode"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "burger_id",
+          "fase_id",
+          "profiel_id",
+          "profiel_versie",
+          "taal"
+        ],
+        "title": "ExplanationRecord",
+        "type": "object"
+      },
+      "FeitRegel": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "tekst": {
+            "title": "Tekst",
+            "type": "string"
+          },
+          "waarde": {
+            "default": null,
+            "title": "Waarde"
+          },
+          "weergave": {
+            "title": "Weergave",
+            "type": "string"
+          },
+          "bron": {
+            "additionalProperties": true,
+            "title": "Bron",
+            "type": "object"
+          },
+          "acties": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Acties",
+            "type": "array"
+          },
+          "wat_als": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wat Als"
+          }
+        },
+        "required": [
+          "id",
+          "tekst",
+          "weergave"
+        ],
+        "title": "FeitRegel",
+        "type": "object"
+      },
+      "InzageRegel": {
+        "properties": {
+          "datum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Datum"
+          },
+          "actie": {
+            "title": "Actie",
+            "type": "string"
+          },
+          "resultaat_kort": {
+            "title": "Resultaat Kort",
+            "type": "string"
+          },
+          "mock": {
+            "default": true,
+            "title": "Mock",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "actie",
+          "resultaat_kort"
+        ],
+        "title": "InzageRegel",
+        "type": "object"
+      },
+      "Ontvanger": {
+        "properties": {
+          "burger": {
+            "title": "Burger",
+            "type": "string"
+          },
+          "rol_bij_ontvangst": {
+            "default": "",
+            "title": "Rol Bij Ontvangst",
+            "type": "string"
+          }
+        },
+        "required": [
+          "burger"
+        ],
+        "title": "Ontvanger",
+        "type": "object"
+      },
+      "TermijnRegel": {
+        "properties": {
+          "soort": {
+            "title": "Soort",
+            "type": "string"
+          },
+          "einddatum": {
+            "format": "date",
+            "title": "Einddatum",
+            "type": "string"
+          },
+          "dagen_over": {
+            "title": "Dagen Over",
+            "type": "integer"
+          },
+          "verlopen": {
+            "title": "Verlopen",
+            "type": "boolean"
+          },
+          "wet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wet"
+          }
+        },
+        "required": [
+          "soort",
+          "einddatum",
+          "dagen_over",
+          "verlopen"
+        ],
+        "title": "TermijnRegel",
+        "type": "object"
+      },
+      "TijdlijnStap": {
+        "properties": {
+          "fase_id": {
+            "title": "Fase Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "klaar",
+              "nu",
+              "later"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "datum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Datum"
+          },
+          "documenten": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Documenten",
+            "type": "array"
+          }
+        },
+        "required": [
+          "fase_id",
+          "status"
+        ],
+        "title": "TijdlijnStap",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "scenario": {
+        "additionalProperties": true,
+        "title": "Scenario",
+        "type": "object"
+      },
+      "burgers": {
+        "additionalProperties": true,
+        "title": "Burgers",
+        "type": "object"
+      },
+      "uitleg": {
+        "items": {
+          "$ref": "#/$defs/ExplanationRecord"
+        },
+        "title": "Uitleg",
+        "type": "array"
+      },
+      "origineel": {
+        "items": {
+          "$ref": "#/$defs/Document"
+        },
+        "title": "Origineel",
+        "type": "array"
+      }
+    },
+    "required": [
+      "scenario",
+      "burgers",
+      "uitleg",
+      "origineel"
+    ],
+    "title": "SimInput",
+    "type": "object"
+  }
+}

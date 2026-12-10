@@ -1,0 +1,17 @@
+# Words a B1 reader should not meet in resident-facing text (one per line, lowercase).
+ingevolge
+onderhavig
+voornoemd
+desalniettemin
+derhalve
+krachtens
+alsmede
+dientengevolge
+hieromtrent
+middels
+reeds
+tenzij anders bepaald
+belanghebbende
+beschikking
+rechtsmiddel
+ontvankelijk

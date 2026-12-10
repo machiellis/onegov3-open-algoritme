@@ -1,0 +1,282 @@
+{
+  "scenario_id": "GZG-LHT-2026-003",
+  "titel": "Paspoort voor een kind: gezamenlijk gezag staat in het gezagsregister, maar niet in de BRP",
+  "domein": "Reisdocumenten (Paspoortwet), met de gezagsbepaling uit de BRP API Gezag",
+  "legenda": {
+    "SIM": "Personen, gemeente, data en documenten zijn fictief. BSN's zijn testnummers. De gezagsregels komen uit de openbare specificaties van RvIG; de wettelijke kaders zijn echt."
+  },
+  "zorgvuldigheid": "De ouders werken samen. De fout zit in de registratie; de vader gebruikt 'Dit klopt niet' in plaats van bezwaar.",
+  "betrokkenen": {
+    "bestuursorgaan": "Burgemeester van Lindenhout (fictief), uitvoering door team Burgerzaken",
+    "aanvrager": {
+      "naam": "Daan Bos",
+      "bsn": "000000073",
+      "relatie": "vader; gezamenlijk gezag volgens het gezagsregister"
+    },
+    "gezaghouder": {
+      "naam": "Sara Yilmaz",
+      "bsn": "000000085",
+      "relatie": "moeder; volgens de BRP alleen gezag"
+    },
+    "minderjarige": {
+      "naam": "Mila Bos",
+      "bsn": "000000097",
+      "leeftijd_bij_aanvraag": 5,
+      "woont_bij": "beide ouders"
+    }
+  },
+  "wettelijk_kader": [
+    "Paspoortwet art. 34 lid 1 (verklaring van toestemming van iedere gezaghouder)",
+    "Paspoortwet art. 34 lid 2 (vervangende toestemming rechter bij weigering door een van de gezaghouders); art. 34 lid 3 (minderjarige vanaf 12 jaar kan dit zelf vragen)",
+    "BW boek 1: gezag bij erkenning vóór en na 1-1-2023; aantekening gezamenlijk gezag in het gezagsregister; verzoek aan de rechter om gezamenlijk gezag",
+    "Awb art. 4:5 (aanvraag buiten behandeling), 3:46, 3:47, 7:12 (motivering), 7:2 (horen), 7:10 (beslistermijn bezwaar), 6:7 (termijnen)"
+  ],
+  "algoritme": {
+    "naam": "De informatievraag Gezag in de BRP API Personen",
+    "eigenaar": "Rijksdienst voor Identiteitsgegevens (RvIG)",
+    "registratie": "Algoritmeregister, LARS 61781447 (laatst gewijzigd 21 oktober 2024)",
+    "broncode_en_regels": "github.com/BRP-API/brp-api-gezag (EUPL 1.2); regels als Gherkin in features/specs",
+    "type": "regelgebaseerd, niet zelflerend",
+    "rol_in_besluit": "Het algoritme neemt geen besluit. Het levert de informatie wie het gezag heeft. De burgemeester gebruikt die om te bepalen wiens toestemming nodig is voor het paspoort.",
+    "menselijke_tussenkomst": "Baliemedewerker ziet de uitkomst; in bezwaar zijn de onderliggende BRP-gegevens nagelopen",
+    "gebruikte_gegevens": [
+      "geboortedatum minderjarige",
+      "ouders en datum ingang familierechtelijke betrekking",
+      "soort ouderschap (geboorte, erkenning, adoptie)",
+      "huwelijk en geregistreerd partnerschap van de ouders",
+      "indicatie gezag minderjarige (gezagsregister, rechterlijke uitspraak)",
+      "curatele, overlijden, verblijf in het buitenland"
+    ],
+    "toegepaste_regel": {
+      "bestand": "features/specs/twee-ouders-geen-relatie.feature",
+      "regel": "Als de ouders na de geboorte van minderjarige niet met elkaar gehuwd zijn (geweest) en geen partnerschap hebben (gehad) en de minderjarige is erkend voor 1 januari 2023 dan heeft de geboortemoeder eenhoofdig ouderlijk gezag",
+      "voorbeeld_in_spec": "Minderjarige is als ongeboren vrucht erkend voor 1 januari 2023"
+    },
+    "ontbrekend_in_registratie": [
+      "Registratie is sinds oktober 2024 niet bijgewerkt (volgens de challenge brief)",
+      "Registratie noemt niet welke besluiten de uitkomst gebruiken, zoals de aanvraag van een reisdocument",
+      "Geen standaardtekst voor de burger die uitlegt dat ouderschap en gezag verschillen, en welke route er is om gezag te regelen"
+    ]
+  },
+  "fase_1_aanvraag_gegevens_onjuist": {
+    "datum": "2026-04-22",
+    "aanvraag": {
+      "datum": "2026-04-22",
+      "kanaal": "balie Burgerzaken",
+      "document": "paspoort",
+      "aanvrager": "vader"
+    },
+    "brp_gegevens": {
+      "minderjarige": {
+        "naam": "Mila Bos",
+        "bsn": "000000097",
+        "geboortedatum": "2020-09-30",
+        "ingeschreven_in_brp": true,
+        "woonadres": "bij beide ouders, Lindenhout",
+        "ouder1": {
+          "bsn": "000000085",
+          "ouder_vanaf": "2020-09-30",
+          "soort": "geboortemoeder"
+        },
+        "ouder2": {
+          "bsn": "000000073",
+          "ouder_vanaf": "2020-12-01",
+          "soort": "erkenning",
+          "datum_erkenning": "2020-12-01"
+        },
+        "indicatie_gezag_minderjarige": null,
+        "adoptie": null,
+        "verblijf_buitenland": null
+      },
+      "moeder": {
+        "naam": "Sara Yilmaz",
+        "bsn": "000000085",
+        "meerderjarig": true,
+        "huwelijken_partnerschappen": [],
+        "curatele": false
+      },
+      "vader": {
+        "naam": "Daan Bos",
+        "bsn": "000000073",
+        "meerderjarig": true,
+        "huwelijken_partnerschappen": [],
+        "curatele": false
+      }
+    },
+    "gezagsbepaling": {
+      "api_response": {
+        "personen": [
+          {
+            "burgerservicenummer": "000000097",
+            "gezag": [
+              {
+                "type": "EenhoofdigOuderlijkGezag",
+                "ouder": {
+                  "burgerservicenummer": "000000085"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "proces_audit_trail": [
+      {
+        "stap": 1,
+        "datum": "2026-04-22",
+        "actie": "Aanvraag aan de balie",
+        "resultaat": "geen verklaring van toestemming"
+      },
+      {
+        "stap": 2,
+        "datum": "2026-04-22",
+        "actie": "Gezag opgevraagd via BRP API Gezag",
+        "resultaat": "alleen de moeder heeft gezag"
+      }
+    ],
+    "uitkomst": {
+      "besluit": "aanvraag aangehouden; toestemming moeder gevraagd",
+      "datum": "2026-04-22"
+    },
+    "communicatie": [
+      {
+        "document": "Verzoek aanvullen aanvraag",
+        "tekst": "Aanvullen van uw aanvraag\n\nAan: de heer D. Bos\nDatum: 22 april 2026\nKenmerk: RD-SIM-2026-0934\nOnderwerp: aanvraag paspoort voor Mila Bos\n\nGeachte heer Bos,\n\nU heeft een paspoort aangevraagd voor Mila. Volgens de Basisregistratie Personen (BRP) heeft alleen mevrouw S. Yilmaz\nhet gezag over Mila. Daarom hebben wij haar toestemming nodig.\n\nU zei aan de balie dat u samen het gezag heeft laten vastleggen in het gezagsregister. Klopt dat? Dan staat er een fout\nin de BRP. Laat het ons weten via \"Dit klopt niet\", of stuur een uittreksel uit het gezagsregister. Wij verbeteren de\nBRP dan en behandelen uw aanvraag verder.\n\nMet vriendelijke groet,\nnamens de burgemeester van Lindenhout,\nteam Burgerzaken\n",
+        "ontvangers": [
+          {
+            "burger": "daan_bos",
+            "rol_bij_ontvangst": "aanvrager"
+          }
+        ]
+      }
+    ]
+  },
+  "fase_2_correctie_brp": {
+    "datum": "2026-05-06",
+    "terugmelding": {
+      "datum": "2026-04-23",
+      "standaard": "Terugmelding",
+      "gegeven": "indicatie gezag minderjarige",
+      "melding": "gezamenlijk gezag is in 2021 vastgelegd in het gezagsregister"
+    },
+    "brp_gegevens": {
+      "minderjarige": {
+        "naam": "Mila Bos",
+        "bsn": "000000097",
+        "geboortedatum": "2020-09-30",
+        "ingeschreven_in_brp": true,
+        "woonadres": "bij beide ouders, Lindenhout",
+        "ouder1": {
+          "bsn": "000000085",
+          "ouder_vanaf": "2020-09-30",
+          "soort": "geboortemoeder"
+        },
+        "ouder2": {
+          "bsn": "000000073",
+          "ouder_vanaf": "2020-12-01",
+          "soort": "erkenning",
+          "datum_erkenning": "2020-12-01"
+        },
+        "indicatie_gezag_minderjarige": "gezamenlijk gezag (gezagsregister, 2021-03-15)",
+        "adoptie": null,
+        "verblijf_buitenland": null
+      },
+      "moeder": {
+        "naam": "Sara Yilmaz",
+        "bsn": "000000085",
+        "meerderjarig": true,
+        "huwelijken_partnerschappen": [],
+        "curatele": false
+      },
+      "vader": {
+        "naam": "Daan Bos",
+        "bsn": "000000073",
+        "meerderjarig": true,
+        "huwelijken_partnerschappen": [],
+        "curatele": false
+      }
+    },
+    "proces_audit_trail": [
+      {
+        "stap": 1,
+        "datum": "2026-04-23",
+        "actie": "Terugmelding ontvangen",
+        "resultaat": "gezagsaantekening ontbreekt"
+      },
+      {
+        "stap": 2,
+        "datum": "2026-04-30",
+        "actie": "Gezagsregister geraadpleegd bij de rechtbank",
+        "resultaat": "aantekening 15-03-2021 gevonden"
+      },
+      {
+        "stap": 3,
+        "datum": "2026-05-06",
+        "actie": "BRP verbeterd en gezag opnieuw opgevraagd",
+        "resultaat": "gezamenlijk ouderlijk gezag"
+      }
+    ],
+    "uitkomst": {
+      "besluit": "gegevens verbeterd; aanvraag in behandeling",
+      "datum": "2026-05-06"
+    },
+    "communicatie": [
+      {
+        "document": "Uitkomst terugmelding",
+        "tekst": "Wij hebben uw gegevens verbeterd\n\nAan: de heer D. Bos\nDatum: 6 mei 2026\nKenmerk: RD-SIM-2026-0934\nOnderwerp: gezag over Mila Bos\n\nGeachte heer Bos,\n\nU meldde dat er iets niet klopte in de BRP. Dat klopte: het gezagsregister laat zien dat u en mevrouw Yilmaz sinds\n15 maart 2021 samen het gezag hebben. Wij hebben de BRP verbeterd.\n\nWat betekent dit voor uw aanvraag?\nWij behandelen uw aanvraag verder. Er is wel toestemming nodig van mevrouw Yilmaz, omdat zij ook het gezag heeft.\n\nMet vriendelijke groet,\nnamens de burgemeester van Lindenhout,\nteam Burgerzaken\n",
+        "ontvangers": [
+          {
+            "burger": "daan_bos",
+            "rol_bij_ontvangst": "melder"
+          }
+        ]
+      }
+    ]
+  },
+  "burgercontext_schema": {
+    "doel": "Beschrijft de positie van elke burger per fase, zodat een burger-persona-agent kan reageren vanuit die rol. Bevat alleen feiten uit de casus; persoonlijkheid en houding komen uit de persona.",
+    "velden": {
+      "rol": "ontvanger_ambtshalve_besluit | aanvrager | vergunninghouder | derde_belanghebbende | bezwaarmaker | belanghebbende_bij_bezwaar_van_ander | ontvanger_beslissing_op_bezwaar",
+      "initiatief": "wie zette het proces in gang: burger zelf, gemeente, of een ander",
+      "wat_wil_de_burger": "gewenste uitkomst in deze fase",
+      "wat_staat_op_het_spel": "concreet belang (geld, woning, tijd, gezin, relatie)",
+      "informatiepositie": "wat de burger op dit moment weet en wat niet",
+      "omkeerbaarheid_en_tijdsdruk": "termijnen, wat al in gang is gezet, wat er gebeurt als de burger niets doet",
+      "relatie_tot_andere_partijen": "verhouding tot gemeente en andere burgers in de casus",
+      "ontvangt_in_deze_fase": "documenten die de burger in deze fase krijgt"
+    }
+  },
+  "burgercontext": {
+    "burgers": {
+      "daan_bos": {
+        "beschrijving": "Vader van Mila; samen met de moeder gezag laten vastleggen in 2021.",
+        "fases": {
+          "fase_1_aanvraag_gegevens_onjuist": {
+            "rol": "aanvrager (volgens de BRP zonder gezag)",
+            "initiatief": "burger zelf",
+            "wat_wil_de_burger": "een paspoort voor Mila",
+            "wat_staat_op_het_spel": "een reis met Mila; vertrouwen in de overheid",
+            "informatiepositie": "Weet dat hij gezag heeft; begrijpt niet waarom de BRP iets anders zegt.",
+            "omkeerbaarheid_en_tijdsdruk": "Geen formele termijn; wel een reis in juni.",
+            "relatie_tot_andere_partijen": "De moeder steunt de aanvraag.",
+            "ontvangt_in_deze_fase": [
+              "Verzoek aanvullen aanvraag"
+            ]
+          },
+          "fase_2_correctie_brp": {
+            "rol": "melder van een fout in de BRP",
+            "initiatief": "burger zelf (terugmelding)",
+            "wat_wil_de_burger": "dat de fout wordt hersteld",
+            "wat_staat_op_het_spel": "zijn positie als ouder in de registratie",
+            "informatiepositie": "Weet dat de gemeente de fout onderzoekt.",
+            "omkeerbaarheid_en_tijdsdruk": "De aanvraag ligt stil tot de BRP is verbeterd.",
+            "relatie_tot_andere_partijen": "De gemeente en de rechtbank moeten samenwerken.",
+            "ontvangt_in_deze_fase": [
+              "Uitkomst terugmelding"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

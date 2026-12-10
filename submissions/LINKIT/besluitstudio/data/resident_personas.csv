@@ -1,0 +1,6 @@
+persona,situation,reading_level,language,digital_access,channel,what_we_test,likely_bump
+Sara (fictional),Unmarried mother - father recognised the child but joint authority was never registered,B1,Dutch,DigiD + smartphone,Berichtenbox,Understands 'niet te bepalen' and which fact is missing,Jargon: gezag - erkenning - gezagsregister
+Ahmed (fictional),Father with a foreign court ruling on authority,A2,Dutch as second language,DigiD,Berichtenbox + phone,Knows which document to bring and where,Route to register a foreign ruling unclear or missing
+Ria (fictional),Grandmother (72) appointed guardian,B1,Dutch,No DigiD - no smartphone,Paper letter,Can act without going online,Dead end: correction or objection route is online only
+Tom (fictional),Divorced father - stressed - reads on phone,B2,Dutch,DigiD + smartphone,Push notification + mobile page,Finds the deadline when skimming,Deadline lost in the text - reacts to tone
+Lina (fictional),Blind parent using a screen reader,B2,Dutch,DigiD + screen reader,Web page,Can reach every fact and button,QR-only links - PDF-only letter - unlabelled buttons

@@ -1,0 +1,56 @@
+{
+  "run": {
+    "id": "voorbeeld-gezag-fase1",
+    "engine": "handgeschreven",
+    "provider": "voorbeeld",
+    "model": "geen",
+    "profielId": "reisdocument-minderjarige",
+    "profielVersie": 2,
+    "variant": "profiel",
+    "gestart": "2026-12-09T12:00:00Z"
+  },
+  "bevindingen": [
+    {
+      "scenarioId": "GZG-LHT-2026-001",
+      "burgerId": "ruben_pietersen",
+      "fase": "fase_1_aanvraag_en_besluit",
+      "persona": "Tom",
+      "sectie": "understand.waarom",
+      "zin": "Erkenning: ja, vóór 1 januari 2023",
+      "vraag": "Waarom kreeg ik geen paspoort voor mijn zoon?",
+      "antwoord": "Ik heb hem toch erkend? Ik snap niet waarom dat niet genoeg is.",
+      "score": {"begrijpen": 0.3, "vertrouwen": 0.4, "handelen": 0.5, "steun": 0.8},
+      "bump": "feit_gemist",
+      "suggestie": {
+        "pad": "gegevens[erkenning].wat_als.nl",
+        "nieuw": "U heeft uw zoon erkend vóór 2023. Toen gaf erkennen nog geen gezag. Wilt u samen met de moeder het gezag? Leg dat vast bij de rechtbank."
+      }
+    },
+    {
+      "scenarioId": "GZG-LHT-2026-001",
+      "burgerId": "ruben_pietersen",
+      "fase": "fase_1_aanvraag_en_besluit",
+      "persona": "Fatima",
+      "sectie": "understand.termijn",
+      "zin": "Bezwaartermijn: 6 weken",
+      "vraag": "Tot wanneer kan ik iets doen?",
+      "antwoord": "Zes weken vanaf welke dag? Ik weet niet wanneer ik te laat ben.",
+      "score": {"begrijpen": 0.5, "vertrouwen": 0.6, "handelen": 0.3, "steun": 0.7},
+      "bump": "termijn_gemist",
+      "suggestie": null
+    },
+    {
+      "scenarioId": "GZG-LHT-2026-001",
+      "burgerId": "ruben_pietersen",
+      "fase": "fase_1_aanvraag_en_besluit",
+      "persona": "Henk",
+      "sectie": "support.contact",
+      "zin": "Bel de gemeente",
+      "vraag": "Met wie kan ik praten?",
+      "antwoord": "Ik wil iemand spreken, en dat kan. Duidelijk.",
+      "score": {"begrijpen": 0.9, "vertrouwen": 0.8, "handelen": 0.9, "steun": 0.9},
+      "bump": null,
+      "suggestie": null
+    }
+  ]
+}

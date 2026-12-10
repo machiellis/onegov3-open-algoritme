@@ -1,0 +1,6 @@
+[
+  {"id": "neutraal", "naam": "Neutrale huisstijl", "soort": "NL Design System voorbeeld (EUPL-1.2)", "adres": []},
+  {"id": "lindenhout", "naam": "Gemeente Lindenhout", "soort": "fictieve gemeente", "adres": ["Postbus 1234", "1230 AA Lindenhout"]},
+  {"id": "maasdelta", "naam": "Gemeente Maasdelta", "soort": "fictieve gemeente", "adres": ["Postbus 3030", "3030 AA Maasdelta"]},
+  {"id": "rijksdienst", "naam": "Rijksdienst voor Burgerzaken", "soort": "fictieve rijksdienst", "adres": ["Postbus 9999", "9999 ZZ Den Haag"]}
+]

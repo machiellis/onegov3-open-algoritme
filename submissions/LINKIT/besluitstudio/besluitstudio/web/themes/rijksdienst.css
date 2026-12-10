@@ -1,0 +1,9 @@
+/* Rijksdienst voor Burgerzaken: a fictional national agency, invented for this demo.
+   Rijks look without the protected Rijkslogo (coat of arms) and without the RijksoverheidSans font:
+   a centred blue band at the top of the page with the name beside it, in the regular sans font. */
+[data-huisstijl="rijksdienst"]{--merk:#154273;--merk-ink:#fff;--merk-accent:#154273;--focus:#ffb612;--focus-ink:#1b1f24;--focus-stijl:solid;--radius:2px}
+[data-huisstijl="rijksdienst"] .merk-binnen{display:grid;grid-template-columns:1fr 44px 1fr;align-items:start;padding:0 24px 14px;column-gap:0}
+[data-huisstijl="rijksdienst"] .merk img{display:none}
+[data-huisstijl="rijksdienst"] .merk-lint{display:block;grid-column:2;grid-row:1;width:44px;height:84px;background:#154273}
+[data-huisstijl="rijksdienst"] .merk-naam{grid-column:3;grid-row:1;justify-self:start;padding:26px 0 0 10px;max-width:11em;color:var(--ink);font-weight:400;font-size:1.05rem;line-height:1.25}
+[data-huisstijl="rijksdienst"] .merk .tools{grid-column:3;grid-row:1;justify-self:end;align-self:center;margin-top:20px}

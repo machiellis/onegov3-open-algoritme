@@ -1,0 +1,197 @@
+{
+  "scenario_id": "GZG-LHT-2026-004",
+  "titel": "Paspoort voor een kind: beide ouders hebben gezag en geven toestemming",
+  "domein": "Reisdocumenten (Paspoortwet), met de gezagsbepaling uit de BRP API Gezag",
+  "legenda": {
+    "SIM": "Personen, gemeente, data en documenten zijn fictief. BSN's zijn testnummers. De gezagsregels komen uit de openbare specificaties van RvIG; de wettelijke kaders zijn echt."
+  },
+  "zorgvuldigheid": "Het gewone geval, als vergelijking: geen knelpunt, alleen de vraag of de uitleg kort en duidelijk blijft.",
+  "betrokkenen": {
+    "bestuursorgaan": "Burgemeester van Lindenhout (fictief), uitvoering door team Burgerzaken",
+    "aanvrager": {
+      "naam": "Yusuf Haddad",
+      "bsn": "000000103",
+      "relatie": "vader, gehuwd met de moeder"
+    },
+    "gezaghouder": {
+      "naam": "Yusuf Haddad en Amira Haddad",
+      "bsn": "000000103, 000000115",
+      "relatie": "ouders, gezamenlijk gezag"
+    },
+    "minderjarige": {
+      "naam": "Lina Haddad",
+      "bsn": "000000127",
+      "leeftijd_bij_aanvraag": 8,
+      "woont_bij": "beide ouders"
+    }
+  },
+  "wettelijk_kader": [
+    "Paspoortwet art. 34 lid 1 (verklaring van toestemming van iedere gezaghouder)",
+    "Paspoortwet art. 34 lid 2 (vervangende toestemming rechter bij weigering door een van de gezaghouders); art. 34 lid 3 (minderjarige vanaf 12 jaar kan dit zelf vragen)",
+    "BW boek 1: gezag bij erkenning vóór en na 1-1-2023; aantekening gezamenlijk gezag in het gezagsregister; verzoek aan de rechter om gezamenlijk gezag",
+    "Awb art. 4:5 (aanvraag buiten behandeling), 3:46, 3:47, 7:12 (motivering), 7:2 (horen), 7:10 (beslistermijn bezwaar), 6:7 (termijnen)"
+  ],
+  "algoritme": {
+    "naam": "De informatievraag Gezag in de BRP API Personen",
+    "eigenaar": "Rijksdienst voor Identiteitsgegevens (RvIG)",
+    "registratie": "Algoritmeregister, LARS 61781447 (laatst gewijzigd 21 oktober 2024)",
+    "broncode_en_regels": "github.com/BRP-API/brp-api-gezag (EUPL 1.2); regels als Gherkin in features/specs",
+    "type": "regelgebaseerd, niet zelflerend",
+    "rol_in_besluit": "Het algoritme neemt geen besluit. Het levert de informatie wie het gezag heeft. De burgemeester gebruikt die om te bepalen wiens toestemming nodig is voor het paspoort.",
+    "menselijke_tussenkomst": "Baliemedewerker ziet de uitkomst; in bezwaar zijn de onderliggende BRP-gegevens nagelopen",
+    "gebruikte_gegevens": [
+      "geboortedatum minderjarige",
+      "ouders en datum ingang familierechtelijke betrekking",
+      "soort ouderschap (geboorte, erkenning, adoptie)",
+      "huwelijk en geregistreerd partnerschap van de ouders",
+      "indicatie gezag minderjarige (gezagsregister, rechterlijke uitspraak)",
+      "curatele, overlijden, verblijf in het buitenland"
+    ],
+    "toegepaste_regel": {
+      "bestand": "features/specs/twee-ouders-geen-relatie.feature",
+      "regel": "Als de ouders na de geboorte van minderjarige niet met elkaar gehuwd zijn (geweest) en geen partnerschap hebben (gehad) en de minderjarige is erkend voor 1 januari 2023 dan heeft de geboortemoeder eenhoofdig ouderlijk gezag",
+      "voorbeeld_in_spec": "Minderjarige is als ongeboren vrucht erkend voor 1 januari 2023"
+    },
+    "ontbrekend_in_registratie": [
+      "Registratie is sinds oktober 2024 niet bijgewerkt (volgens de challenge brief)",
+      "Registratie noemt niet welke besluiten de uitkomst gebruiken, zoals de aanvraag van een reisdocument",
+      "Geen standaardtekst voor de burger die uitlegt dat ouderschap en gezag verschillen, en welke route er is om gezag te regelen"
+    ]
+  },
+  "fase_1_aanvraag_gezamenlijk_gezag": {
+    "datum": "2026-04-24",
+    "aanvraag": {
+      "datum": "2026-04-24",
+      "kanaal": "balie Burgerzaken",
+      "document": "paspoort",
+      "aanvrager": "vader",
+      "verklaring_van_toestemming": "getekend door de moeder"
+    },
+    "brp_gegevens": {
+      "minderjarige": {
+        "naam": "Lina Haddad",
+        "bsn": "000000127",
+        "geboortedatum": "2018-02-11",
+        "ingeschreven_in_brp": true,
+        "ouder1": {
+          "bsn": "000000115",
+          "ouder_vanaf": "2018-02-11",
+          "soort": "geboortemoeder"
+        },
+        "ouder2": {
+          "bsn": "000000103",
+          "ouder_vanaf": "2018-02-11",
+          "soort": "huwelijk"
+        },
+        "indicatie_gezag_minderjarige": null,
+        "adoptie": null,
+        "verblijf_buitenland": null
+      },
+      "moeder": {
+        "naam": "Amira Haddad",
+        "bsn": "000000115",
+        "meerderjarig": true,
+        "huwelijken_partnerschappen": [
+          {
+            "met": "000000103",
+            "sinds": "2015-06-20"
+          }
+        ],
+        "curatele": false
+      }
+    },
+    "gezagsbepaling": {
+      "api_response": {
+        "personen": [
+          {
+            "burgerservicenummer": "000000127",
+            "gezag": [
+              {
+                "type": "GezamenlijkOuderlijkGezag",
+                "ouders": [
+                  {
+                    "burgerservicenummer": "000000115"
+                  },
+                  {
+                    "burgerservicenummer": "000000103"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "regel": "BRP-API/brp-api-gezag, features/specs/twee-ouders-met-relatie.feature"
+    },
+    "proces_audit_trail": [
+      {
+        "stap": 1,
+        "datum": "2026-04-24",
+        "actie": "Aanvraag aan de balie",
+        "resultaat": "verklaring van toestemming aanwezig"
+      },
+      {
+        "stap": 2,
+        "datum": "2026-04-24",
+        "actie": "Gezag opgevraagd via BRP API Gezag",
+        "resultaat": "gezamenlijk ouderlijk gezag"
+      },
+      {
+        "stap": 3,
+        "datum": "2026-04-24",
+        "actie": "Aanvraag goedgekeurd",
+        "resultaat": "paspoort besteld"
+      }
+    ],
+    "uitkomst": {
+      "besluit": "paspoort wordt gemaakt",
+      "datum": "2026-04-24"
+    },
+    "communicatie": [
+      {
+        "document": "Bevestiging aanvraag",
+        "tekst": "Uw aanvraag is in orde\n\nAan: de heer Y. Haddad\nDatum: 24 april 2026\nKenmerk: RD-SIM-2026-0950\nOnderwerp: paspoort voor Lina Haddad\n\nGeachte heer Haddad,\n\nU en mevrouw Haddad hebben samen het gezag over Lina. U heeft allebei toestemming gegeven. Uw aanvraag is daarom in orde.\nHet paspoort is over ongeveer 5 werkdagen klaar. U krijgt een bericht als u het kunt ophalen.\n\nMet vriendelijke groet,\nnamens de burgemeester van Lindenhout,\nteam Burgerzaken\n",
+        "ontvangers": [
+          {
+            "burger": "yusuf_haddad",
+            "rol_bij_ontvangst": "aanvrager"
+          }
+        ]
+      }
+    ]
+  },
+  "burgercontext_schema": {
+    "doel": "Beschrijft de positie van elke burger per fase, zodat een burger-persona-agent kan reageren vanuit die rol. Bevat alleen feiten uit de casus; persoonlijkheid en houding komen uit de persona.",
+    "velden": {
+      "rol": "ontvanger_ambtshalve_besluit | aanvrager | vergunninghouder | derde_belanghebbende | bezwaarmaker | belanghebbende_bij_bezwaar_van_ander | ontvanger_beslissing_op_bezwaar",
+      "initiatief": "wie zette het proces in gang: burger zelf, gemeente, of een ander",
+      "wat_wil_de_burger": "gewenste uitkomst in deze fase",
+      "wat_staat_op_het_spel": "concreet belang (geld, woning, tijd, gezin, relatie)",
+      "informatiepositie": "wat de burger op dit moment weet en wat niet",
+      "omkeerbaarheid_en_tijdsdruk": "termijnen, wat al in gang is gezet, wat er gebeurt als de burger niets doet",
+      "relatie_tot_andere_partijen": "verhouding tot gemeente en andere burgers in de casus",
+      "ontvangt_in_deze_fase": "documenten die de burger in deze fase krijgt"
+    }
+  },
+  "burgercontext": {
+    "burgers": {
+      "yusuf_haddad": {
+        "beschrijving": "Vader van Lina; getrouwd met de moeder.",
+        "fases": {
+          "fase_1_aanvraag_gezamenlijk_gezag": {
+            "rol": "aanvrager",
+            "initiatief": "burger zelf",
+            "wat_wil_de_burger": "een paspoort voor Lina",
+            "wat_staat_op_het_spel": "een familiereis",
+            "informatiepositie": "Weet dat beide ouders moeten tekenen.",
+            "omkeerbaarheid_en_tijdsdruk": "Ophalen binnen 3 maanden.",
+            "relatie_tot_andere_partijen": "Moeder heeft getekend.",
+            "ontvangt_in_deze_fase": [
+              "Bevestiging aanvraag"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

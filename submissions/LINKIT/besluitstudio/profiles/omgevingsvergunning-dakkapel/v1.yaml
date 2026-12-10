@@ -1,0 +1,193 @@
+# Decision profile: permit for a dormer window (omgevingsplanactiviteit bouwwerken).
+# Drafted by besluitstudio.generate (see docs/generation-log.md), curated by hand. CC BY 4.0.
+# Persons, municipality and the local plan are fictional; the laws are real. Only Dutch is curated (en falls back).
+schema: besluitprofiel/1
+id: omgevingsvergunning-dakkapel
+versie: 1
+status: concept
+domein: "Omgevingswet: omgevingsplanactiviteit bouwwerken"
+scenarios:
+  - DAK-LHT-2026-001
+bestuursorgaan: "{bestuursorgaan}"
+waarden:
+  bestuursorgaan: betrokkenen.bestuursorgaan
+  aanvragers: betrokkenen.aanvragers.namen
+  adres: betrokkenen.aanvragers.adres
+  besluit: fase_1_aanvraag_en_vergunning.uitkomst.besluit
+  besluit_bezwaar: fase_3_beslissing_op_bezwaar.uitkomst.besluit
+algoritme:
+  naam: Vergunningcheck en toetsing dakkapel (toepasbare regels)
+  eigenaar: Gemeente Lindenhout en Rijk, samen in het Omgevingsloket (gesimuleerd)
+  type: regelgebaseerd, niet zelflerend
+  echt_of_sim: sim
+  kort:
+    nl: "Ja, om de maten te toetsen. Het college van B&W besliste."
+  rol:
+    nl: >-
+      Een computerprogramma toetst de maten van de dakkapel aan vaste regels uit het omgevingsplan. Een
+      vergunningverlener controleert de uitkomst op de tekening. Het college van B&W neemt het besluit.
+verantwoordelijk:
+  - wie: "{bestuursorgaan}"
+    rol: { nl: neemt het besluit }
+  - wie: Commissie omgevingskwaliteit
+    rol: { nl: adviseert over het uiterlijk }
+fases:
+  fase_0_vergunningcheck:
+    documenten: [Uitkomst vergunningcheck]
+    kernzin:
+      nl: >-
+        Volgens de vergunningcheck heeft u een vergunning nodig voor een dakkapel aan de voorkant. Dit is een
+        indicatie, nog geen besluit.
+    acties: [contact]
+  fase_1_aanvraag_en_vergunning:
+    documenten:
+      - Ontvangstbevestiging aanvraag
+      - Advies commissie omgevingskwaliteit
+      - Aanpassing door aanvrager
+      - Vergunningsbesluit
+      - Publicatie gemeenteblad
+    besluit_document: Vergunningsbesluit
+    kernzin:
+      nl: >-
+        De gemeente heeft een vergunning gegeven voor een dakkapel aan de voorkant van {adres}. Uitkomst:
+        {besluit}.
+    kernzin_per_rol:
+      derde_belanghebbende:
+        nl: >-
+          De gemeente heeft een vergunning gegeven voor een dakkapel aan de voorkant van {adres}. Bent u het daar
+          niet mee eens? Dan kunt u bezwaar maken.
+    acties: [contact, status]
+    rollen:
+      aanvrager: [corrigeren, contact, status]
+      derde_belanghebbende: [bezwaar, contact]
+    # The neighbour is not a party to processing the application; only the applicants see those steps.
+    inzage: { aanvrager: alle }
+    termijn: { soort: bezwaar, weken: 6, vanaf: uitkomst.datum, wet: "Awb 6:7" }
+  fase_2_bezwaar:
+    documenten: [Bezwaarschrift, Ontvangstbevestiging bezwaar]
+    kernzin:
+      nl: >-
+        Er is bezwaar gemaakt tegen de vergunning voor de dakkapel op {adres}. De gemeente kijkt opnieuw naar
+        het besluit. Tot die tijd blijft de vergunning geldig.
+    kernzin_per_rol:
+      bezwaarmaker:
+        nl: >-
+          U heeft bezwaar gemaakt tegen de vergunning voor de dakkapel op {adres}. De gemeente kijkt opnieuw naar
+          het besluit. Tot die tijd blijft de vergunning geldig.
+      belanghebbende_bij_bezwaar:
+        nl: >-
+          Er is bezwaar gemaakt tegen uw vergunning voor de dakkapel. De gemeente kijkt opnieuw naar het besluit.
+          Tot die tijd blijft uw vergunning geldig.
+    acties: [aanvullen, status, contact]
+  fase_3_beslissing_op_bezwaar:
+    documenten: [Verslag hoorzitting, Advies commissie bezwaarschriften, Beslissing op bezwaar]
+    besluit_document: Beslissing op bezwaar
+    kernzin:
+      nl: "De gemeente heeft opnieuw gekeken. Uitkomst: {besluit_bezwaar}. De vergunning blijft geldig."
+    kernzin_per_rol:
+      ontvanger_beslissing_op_bezwaar:
+        nl: "De gemeente heeft opnieuw gekeken naar uw bezwaar. Uitkomst: {besluit_bezwaar}. De vergunning blijft geldig."
+      vergunninghouder:
+        nl: "De gemeente heeft het bezwaar tegen uw vergunning behandeld. Uitkomst: {besluit_bezwaar}. Uw vergunning blijft geldig."
+    acties: [beroep, contact]
+    rollen:
+      ontvanger_beslissing_op_bezwaar: [beroep, contact]
+      vergunninghouder: [contact, status]
+    # The objection is the neighbour's procedure; the permit holder only sees that they were informed (step 2).
+    inzage: { ontvanger_beslissing_op_bezwaar: alle, vergunninghouder: [2] }
+    termijn: { soort: beroep, weken: 6, vanaf: uitkomst.datum, wet: "Awb 6:7" }
+gegevens:
+  - id: dakvlak
+    label: { nl: "Kant van het dak waar de dakkapel komt" }
+    pad: object.dakvlak.ligging
+    bron: { register: aanvraag Omgevingsloket, houder: aanvragers }
+    doorslaggevend: true
+    acties: [corrigeren]
+    wat_als:
+      nl: "Een dakkapel aan de achterkant is vaak zonder vergunning toegestaan. Aan de voorkant moet de gemeente het uiterlijk toetsen."
+    regels:
+      - id: BBL-2.29b-0
+        soort: procedure
+        uitleg:
+          nl: >-
+            Aan de voorkant mag een dakkapel niet zonder vergunning. Daarom was een vergunning nodig en heeft de
+            gemeente de dakkapel getoetst aan de regels hieronder.
+    herkomst: { bron: scenario object, gecureerd: true }
+  - id: breedte
+    label: { nl: "Breedte van de dakkapel (meter)" }
+    pad: fase_1_aanvraag_en_vergunning.aanvraag.gegevens.dakkapel_breedte_m
+    bron: { register: bouwtekening bij de aanvraag, houder: aanvragers }
+    doorslaggevend: true
+    acties: [corrigeren]
+    regels: [OP-3.4.1-f]
+    herkomst: { bron: scenario aanvraag, gecureerd: true }
+  - id: afstand_zijkant
+    label: { nl: "Afstand van de dakkapel tot de rand van het dak aan de kant van nummer 16 (meter)" }
+    pad: fase_1_aanvraag_en_vergunning.aanvraag.gegevens.afstand_zijkant_links_m
+    bron: { register: bouwtekening bij de aanvraag, houder: aanvragers }
+    doorslaggevend: true
+    acties: [corrigeren]
+    wat_als:
+      nl: "Klopt deze afstand niet met wat er gebouwd wordt? Meld het bij de gemeente; dan kan een toezichthouder kijken."
+    regels: [OP-3.4.1-e]
+    herkomst: { bron: scenario aanvraag, gecureerd: true }
+  - id: kozijnkleur
+    label: { nl: "Kleur van de kozijnen" }
+    pad: fase_1_aanvraag_en_vergunning.aanvraag.gegevens.kozijnkleur
+    bron: { register: aanvraag, aangepast na advies, houder: aanvragers }
+    doorslaggevend: false
+    acties: []
+    regels: [UIT-2.2]
+    herkomst: { bron: scenario aanvraag, gecureerd: true }
+  - id: monument
+    label: { nl: "Is het huis een monument?" }
+    pad: object.monument
+    bron: { register: Rijksmonumentenregister en omgevingsplan, houder: gemeente }
+    doorslaggevend: false
+    acties: [corrigeren]
+    herkomst: { bron: scenario object, gecureerd: true }
+acties:
+  aanvullen:
+    label: { nl: Ik heb meer informatie }
+    route: behandelaar bezwaar
+    accepteert: [reactie_op_bezwaar, foto_of_tekening]
+  corrigeren:
+    label: { nl: Dit klopt niet }
+    route: vergunningverlener
+    termijn_stopt: false
+  bezwaar:
+    label: { nl: Ik ben het niet eens }
+    route: college van B&W
+    vooringevuld: true
+  beroep:
+    label: { nl: Naar de rechter }
+    route: rechtbank
+  contact:
+    label: { nl: Ik wil iemand spreken }
+    kanalen: [telefoon, terugbelverzoek, balie]
+  status:
+    label: { nl: "Waar staat mijn zaak?" }
+geschiedenis:
+  grootboek: merkle
+  controlecode: true
+  inzage_log: { standaard: Logboek Dataverwerkingen, bron: proces_audit_trail }
+contact:
+  niveaus:
+    - { niveau: 1, wie: "Team Vergunningen", kanalen: [telefoon, terugbelverzoek] }
+    - { niveau: 2, wie: Klachtencoördinator gemeente }
+    - niveau: 3
+      wie: Nationale ombudsman
+      wanneer: { nl: na afhandeling van uw klacht door de gemeente }
+    - niveau: 3
+      wie: Advocaat of rechtsbijstandverzekeraar
+      wanneer: { nl: als u naar de rechter gaat }
+  hulp: [Juridisch Loket, Informatiepunt Digitale Overheid (bibliotheek)]
+  machtigen: true
+presentatie:
+  talen: [nl]
+  huisstijl: lindenhout
+  niveau: B1
+  vormen: [web, papier, voorlezen]
+  adressen:  # fictional
+    joost_en_sanne_bakker: ["Lindenlaan 14", "1234 AB Lindenhout"]
+    henk_de_wit: ["Lindenlaan 16", "1234 AB Lindenhout"]

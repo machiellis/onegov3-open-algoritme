@@ -1,0 +1,3 @@
+/* Neutral theme. Colour and focus values taken from the NL Design System "voorbeeld" design tokens,
+   licensed EUPL-1.2 (https://github.com/nl-design-system/themes). */
+[data-huisstijl="neutraal"]{--merk:#5115ef;--merk-ink:#fff;--merk-accent:#dfe3e8;--focus:#ffdd00;--focus-ink:#0b0c0c;--focus-stijl:dashed}
