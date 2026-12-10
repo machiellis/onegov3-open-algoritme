@@ -1,0 +1,57 @@
+{
+  "versies": [
+    {
+      "versie": "Oorspronkelijke brief",
+      "bestand": "origineel.md",
+      "nadruk": null,
+      "aangenomen": true,
+      "afgewezen_omdat": null,
+      "feitencontrole": null,
+      "scores": {
+        "panel": "Jan en Piet",
+        "gemiddelden": {
+          "ernst": 2.5,
+          "doel": 1.0,
+          "onduidelijk": 7.5,
+          "ontbrekend": 3.5,
+          "actie_termijn_onbekend": 0.0
+        },
+        "per_burger": {
+          "Jan": {
+            "ernst": 2.0,
+            "doel": 1.0,
+            "onduidelijk": 7.0,
+            "ontbrekend": 3.0,
+            "actie_termijn_onbekend": 0.0
+          },
+          "Piet": {
+            "ernst": 3.0,
+            "doel": 1.0,
+            "onduidelijk": 8.0,
+            "ontbrekend": 4.0,
+            "actie_termijn_onbekend": 0.0
+          }
+        }
+      },
+      "toets": []
+    },
+    {
+      "versie": "Ronde 1, kandidaat 1",
+      "bestand": "ronde-1-kandidaat-1.md",
+      "nadruk": "actie en termijn",
+      "aangenomen": false,
+      "afgewezen_omdat": "Feitencontrole: toegevoegd zonder bron: De gemeente wijst de aanvraag met deze brief niet af.; De bezwaartermijn begint niet met deze brief; u hoeft nu geen bezwaar te maken.",
+      "feitencontrole": {
+        "verdwenen": [],
+        "verzonnen": [
+          "De gemeente wijst de aanvraag met deze brief niet af.",
+          "De bezwaartermijn begint niet met deze brief; u hoeft nu geen bezwaar te maken."
+        ],
+        "uit_bronnen": []
+      },
+      "scores": null,
+      "toets": []
+    }
+  ],
+  "holdout": null
+}

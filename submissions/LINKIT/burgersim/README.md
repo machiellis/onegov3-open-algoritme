@@ -3,8 +3,48 @@
 Test a government letter on a panel of simulated citizens, built on
 [TinyTroupe](https://github.com/microsoft/TinyTroupe).
 
-Provider keys go in `mise.local.toml`; run every command through `mise exec --`
-so they are set.
+## Setup
+
+Needs [mise](https://mise.jdx.dev/) (installs Python 3.14) and
+[uv](https://docs.astral.sh/uv/). Then `uv sync`.
+
+BurgerSim runs on one of three OpenAI-compatible providers, chosen in the app or
+with `--provider`. Each needs a chat model and an embedding model (the helpdesk
+employee searches the sources with embeddings).
+
+| `--provider` | Models | What you need |
+| --- | --- | --- |
+| `greenpt` | `glm-5.3`, `green-embedding` | `GREENPT_API_KEY` |
+| `mistral` | `mistral-large-4-0`, `mistral-embed-2312` (EU endpoint) | `MISTRAL_API_KEY` |
+| `azure_foundry` | deployments named `gpt-6.2-astra` and `text-embedding-3-small` | `AZURE_FOUNDRY_BASE_URL` and an `az login`; no key |
+
+Put the keys in `mise.local.toml` in this folder. It is gitignored; never commit
+it.
+
+```toml
+[env]
+GREENPT_API_KEY = "..."
+MISTRAL_API_KEY = "..."
+```
+
+For Azure AI Foundry, `AZURE_FOUNDRY_BASE_URL` is the resource's v1 endpoint,
+`https://<resource>.services.ai.azure.com/openai/v1/`. It is set in `mise.toml`
+for the team's own resource; override it in `mise.local.toml` for yours.
+BurgerSim signs in with your Azure login (Entra ID) rather than a key, so run
+`az login` first; your account needs the *Cognitive Services OpenAI User* role
+on the resource.
+
+Run every command through `mise exec --` so these variables are set. Models
+and endpoints are defined in `src/burgersim/providers.py`.
+
+## Example run
+
+[`examples/climb-5c86ce3a/`](examples/climb-5c86ce3a/) is a small climb on the
+gezag letter (2 citizens, 1 round, 1 rewrite) as it landed in `climbs/`. It
+shows the fact check at work: the only rewrite added two statements that are
+in neither the letter nor a source ("De gemeente wijst de aanvraag met deze
+brief niet af"), so it was rejected and the original letter stayed. The panel
+is too small to show an improvement; see `summary.md`.
 
 ## Approach for OneGov #3, challenge 4: Open Algoritme
 
