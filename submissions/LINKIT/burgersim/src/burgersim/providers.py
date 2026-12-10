@@ -13,6 +13,7 @@ from llama_index.embeddings.openai import OpenAIEmbedding
 from tinytroupe import config_manager
 
 from burgersim.tinytroupe_fixes import BearerTokenRefresh
+from burgersim.usage import TokenPrices
 
 logger = logging.getLogger(__name__)
 
@@ -191,6 +192,8 @@ class Provider:
     # None leaves max_completion_tokens out of the request, for providers that do
     # not document it.
     max_completion_tokens: int | None
+    # None: no prices known, so only tokens are shown.
+    prices: TokenPrices | None = None
     base_url: str | None = None
     base_url_variable: str | None = None
 
@@ -298,6 +301,9 @@ class Providers:
         embedding=Embedding(model="text-embedding-3-small", max_input_tokens=8_191),
         # A reasoning model: this budget includes its reasoning tokens.
         max_completion_tokens=16_000,
+        # Global Standard list prices per million tokens. BurgerSim does not set
+        # prompt_cache_retention, so cache writes are priced at the 30-minute rate.
+        prices=TokenPrices(input=14.59, cached_input=0.73, cache_write=18.24, output=54.70),
     )
     ALL = (GREENPT, MISTRAL, AZURE_FOUNDRY)
 

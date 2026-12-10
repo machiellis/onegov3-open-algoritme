@@ -101,29 +101,32 @@ mise exec -- uv run burgersim-climb --provider azure_foundry \
 
 A climb:
 
-1. extracts the facts of the letter that every rewrite must keep;
-2. lets the selection panel read the original (the baseline);
-3. per round rewrites the best letter a few times with `TinyStyler`, each time
-   with another focus (action and deadline, unclear passages, tone, and, only
-   with `--sources`, missing information);
-4. drops a rewrite that lost a fact or added one that is in neither the letter
-   nor a source passage;
-5. lets the panel read the others and keeps one only when a Mann-Whitney test
+1. lets the selection panel read the original (the baseline);
+2. per round rewrites the best letter with `TinyStyler`, once by default
+   (`--candidates`), each time with the next focus (action and deadline, unclear
+   passages, tone, and, only with `--sources`, missing information);
+3. lets the panel read the rewrite and keeps it only when a Mann-Whitney test
    (`StatisticalTester`, Bonferroni-corrected) says it scores significantly
    better on at least one measure and worse on none;
-6. ends with the hold-out panel reading the original and the best letter. Only
+4. ends with the hold-out panel reading the original and the best letter. Only
    that comparison shows whether the improvement is real: the best letter was
    picked on the selection panel, so its scores there flatter it.
 
 Everything lands in `climbs/<run id>/`: every letter, `scores.json` (rewritten
 after each reading, so a failed climb keeps what it had) and `summary.md`.
 
-Facts taken from the sources are listed in the summary and in the app. Check
-them: the citizens cannot tell whether an added fact is right.
+**The fact check is off by default.** A climb then shows whether rewriting on
+panel findings makes a letter read better, and nothing guards what a rewrite
+says: it can lose a fact or add one, and the citizens cannot tell. Check the
+best letter before using it. With `--fact-check` (in the app: "Feiten
+controleren") a climb first lists the facts of the letter and drops a rewrite
+that lost one, or added one that is in neither the letter nor a source passage,
+before the panel reads it; facts taken from a source are then listed for a
+person to check.
 
-A climb reads the letter many times. With the default 4 rounds of 3 rewrites and
-a panel of 36, that is up to 36 + 4 × 3 × 36 + 2 × 24 = 516 reading tests of
-about 6 model calls each. `--rounds`, `--candidates` and `--patience` (rounds
+A climb reads the letter many times. With the default 4 rounds of 1 rewrite and
+a panel of 36, that is up to 36 + 4 × 36 + 2 × 24 = 228 reading tests of about
+6 model calls each. `--rounds`, `--candidates` and `--patience` (rounds
 without a better letter before stopping) bound it.
 
 ## Licence

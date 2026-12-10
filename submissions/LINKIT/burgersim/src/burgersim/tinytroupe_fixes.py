@@ -16,6 +16,8 @@ from tinytroupe import utils as tinytroupe_utils
 from tinytroupe.clients.openai_client import OpenAIClient
 from tinytroupe.utils import llm as tinytroupe_llm
 
+from burgersim.usage import TokenUsage, UsageMeter
+
 
 class UnicodeEscapeFix:
     """Keeps \\uXXXX escapes in model JSON from turning into literal text.
@@ -151,6 +153,12 @@ class ContentBlockClient(OpenAIClient):
         for choice in response.choices:
             if isinstance(choice.message.content, list):
                 choice.message.content = self._text_of(choice.message.content)
+
+    def _update_cost_stats(self, response, was_cached):
+        super()._update_cost_stats(response, was_cached)
+        # TinyTroupe also adds the tokens of answers from its cache, which cost nothing.
+        if not was_cached:
+            UsageMeter.record(TokenUsage.of_response(response))
 
     def _setup_from_config(self, timeout=None):
         # Runs before every request; refresh the credential first.

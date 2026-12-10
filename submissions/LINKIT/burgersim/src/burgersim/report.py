@@ -34,6 +34,7 @@ from reportlab.platypus import (
 from burgersim.helpdesk import HelpdeskCall
 from burgersim.runlog import StepTiming
 from burgersim.troupe import FindingGroups, PersonaReaction
+from burgersim.usage import TokenPrices, TokenUsage, UsageText
 
 
 @dataclass(frozen=True)
@@ -49,6 +50,8 @@ class RunReport:
     purpose: str | None
     reactions: list[PersonaReaction]
     timings: list[StepTiming]
+    usage: TokenUsage
+    prices: TokenPrices | None
 
 
 class ReportFonts:
@@ -201,6 +204,7 @@ class PdfReportWriter:
             ("Telefoongesprek", "aan" if report.helpdesk else "uit"),
             ("Kennisbank", report.knowledge if report.helpdesk else "niet gebruikt"),
             ("Doorlooptijd", f"{minutes} min {seconds} s"),
+            ("Modelgebruik", UsageText(report.usage, report.prices).text()),
         ]
         return [
             Paragraph("BurgerSim-rapport", self._styles.title),

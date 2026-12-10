@@ -14,6 +14,7 @@ from burgersim.hillclimb import (
     ClimbProgress,
     ClimbResult,
     ClimbSettings,
+    FactCheckLabel,
     HillClimber,
     HoldoutResult,
     LetterVersion,
@@ -31,6 +32,7 @@ from burgersim.providers import Provider, Providers
 from burgersim.report import PdfReportWriter, ReportArchive, RunReport
 from burgersim.runlog import ActiveStep, RunLog, RunTimings, StepTiming, logger
 from burgersim.troupe import FindingGroups, PersonaReaction, ReadingAnswer, Troupe
+from burgersim.usage import TokenPrices, UsageText, UsageWindow
 
 
 @dataclass(frozen=True)
@@ -61,6 +63,7 @@ class ClimbOptions:
     candidates: int
     alpha: float
     holdout: Panel
+    fact_check: bool
 
 
 class BurgerSimApp:
@@ -70,6 +73,7 @@ class BurgerSimApp:
     REACTIONS_PANEL_KEY = "reactions_panel"
     REACTIONS_KNOWLEDGE_KEY = "reactions_knowledge"
     REACTIONS_HELPDESK_KEY = "reactions_helpdesk"
+    REACTIONS_USAGE_KEY = "reactions_usage"
     REPORT_KEY = "report"
     CLIMB_KEY = "climb"
     LATEST_RESULT_KEY = "latest_result"
@@ -88,6 +92,7 @@ class BurgerSimApp:
         st.session_state.setdefault(self.REACTIONS_PANEL_KEY, None)
         st.session_state.setdefault(self.REACTIONS_KNOWLEDGE_KEY, None)
         st.session_state.setdefault(self.REACTIONS_HELPDESK_KEY, False)
+        st.session_state.setdefault(self.REACTIONS_USAGE_KEY, "")
         st.session_state.setdefault(self.REPORT_KEY, None)
         st.session_state.setdefault(self.CLIMB_KEY, None)
         st.session_state.setdefault(self.LATEST_RESULT_KEY, self.FINDINGS_TAB)
@@ -199,7 +204,7 @@ class BurgerSimApp:
                 "Herschrijvingen per ronde",
                 min_value=1,
                 max_value=4,
-                value=3,
+                value=1,
                 key="climb_candidates",
             )
             alpha = st.segmented_control(
@@ -225,11 +230,22 @@ class BurgerSimApp:
                     "zien of de verbetering echt is."
                 ),
             )
+            fact_check = st.checkbox(
+                "Feiten controleren",
+                value=False,
+                key="climb_fact_check",
+                help=(
+                    "Keurt een herschrijving af die een feit uit de brief kwijtraakt "
+                    "of een feit toevoegt dat in de brief noch in een bron staat. "
+                    "Staat uit zolang het om het principe van verbeteren gaat."
+                ),
+            )
         return ClimbOptions(
             rounds=int(rounds),
             candidates=int(candidates),
             alpha=alpha if alpha is not None else 0.05,
             holdout=panels[holdout],
+            fact_check=fact_check,
         )
 
     def _render_panel_choice(self) -> Panel:
@@ -354,7 +370,10 @@ class BurgerSimApp:
                 label=f"Panel {request.panel.name} leest de brief met {provider.label}...",
                 expanded=True,
             )
-            progress = RunProgressView(timings, request.panel, with_call=not knowledge.is_empty())
+            usage = UsageWindow()
+            progress = RunProgressView(
+                timings, request.panel, not knowledge.is_empty(), usage, provider.prices
+            )
             # On a worker thread, so this script thread is free to redraw the progress.
             pool = DaemonThreadPool(max_workers=1, thread_name_prefix="troupe")
             try:
@@ -377,10 +396,12 @@ class BurgerSimApp:
             finally:
                 timings.log_summary()
             progress.render()
+            cost = UsageText(usage.so_far(), provider.prices)
+            logger.info("[%s] Modelgebruik: %s", timings.run_id, cost.text())
             status.update(
                 label=(
                     "De troupe heeft de brief gelezen in "
-                    f"{Duration(timings.elapsed()).text()}."
+                    f"{Duration(timings.elapsed()).text()} · {cost.euros()}."
                 ),
                 state="complete",
                 expanded=False,
@@ -390,6 +411,7 @@ class BurgerSimApp:
         st.session_state[self.REACTIONS_PANEL_KEY] = request.panel.name
         st.session_state[self.REACTIONS_KNOWLEDGE_KEY] = knowledge.describe()
         st.session_state[self.REACTIONS_HELPDESK_KEY] = request.helpdesk
+        st.session_state[self.REACTIONS_USAGE_KEY] = cost.text()
         st.session_state[self.REPORT_KEY] = None
         st.session_state[self.LATEST_RESULT_KEY] = self.FINDINGS_TAB
         report = RunReport(
@@ -404,6 +426,8 @@ class BurgerSimApp:
             purpose=request.purpose,
             reactions=reactions,
             timings=timings.steps(),
+            usage=cost.usage,
+            prices=provider.prices,
         )
         path = ReportArchive().save(report, PdfReportWriter().write(report))
         logger.info("[%s] Rapport opgeslagen: %s", timings.run_id, path)
@@ -431,13 +455,14 @@ class BurgerSimApp:
                 rounds=options.rounds,
                 candidates=options.candidates,
                 alpha=options.alpha,
+                fact_check=options.fact_check,
             )
             st.caption(ClimbCost(settings).text())
             status.update(
                 label=f"Panel {request.panel.name} verbetert de brief met {provider.label}..."
             )
             progress = ClimbProgress(settings.rounds)
-            view = ClimbProgressView(progress)
+            view = ClimbProgressView(progress, UsageWindow(), provider.prices)
             # On a worker thread, so this script thread is free to redraw the progress.
             pool = DaemonThreadPool(max_workers=1, thread_name_prefix="climb")
             try:
@@ -447,7 +472,10 @@ class BurgerSimApp:
                 raise
             view.render()
             status.update(
-                label=f"Verbeteren klaar in {Duration(result.elapsed_seconds).text()}.",
+                label=(
+                    f"Verbeteren klaar in {Duration(result.elapsed_seconds).text()} · "
+                    f"{UsageText(result.usage, provider.prices).euros()}."
+                ),
                 state="complete",
                 expanded=False,
             )
@@ -479,7 +507,8 @@ class BurgerSimApp:
         FindingsView(reactions).render()
         st.caption(
             f"Gelezen door panel {st.session_state[self.REACTIONS_PANEL_KEY]} "
-            f"met {st.session_state[self.REACTIONS_PROVIDER_KEY]}."
+            f"met {st.session_state[self.REACTIONS_PROVIDER_KEY]} · "
+            f"{st.session_state[self.REACTIONS_USAGE_KEY]}."
         )
         if st.session_state[self.REACTIONS_HELPDESK_KEY]:
             CallView(reactions, st.session_state[self.REACTIONS_KNOWLEDGE_KEY]).render()
@@ -561,23 +590,48 @@ class PanelProgress:
         return f":material/schedule: **{name}** · wacht op een vrije plek"
 
 
+class CostLine:
+    """The model usage and cost of a running run, so far."""
+
+    def __init__(self, usage: UsageWindow, prices: TokenPrices | None):
+        self._usage = usage
+        self._prices = prices
+
+    def draw(self):
+        st.caption(
+            f":material/euro: Tot nu toe: {UsageText(self._usage.so_far(), self._prices).text()}"
+        )
+
+
 class RunProgressView:
     """Shows the progress of one run of the troupe, redrawn in place."""
 
-    def __init__(self, timings: RunTimings, panel: Panel, with_call: bool):
+    def __init__(
+        self,
+        timings: RunTimings,
+        panel: Panel,
+        with_call: bool,
+        usage: UsageWindow,
+        prices: TokenPrices | None,
+    ):
         self._progress = PanelProgress(timings, panel, with_call)
+        self._cost = CostLine(usage, prices)
         self._placeholder = st.empty()
 
     def render(self):
         with self._placeholder.container():
+            self._cost.draw()
             self._progress.draw()
 
 
 class ClimbProgressView:
     """Shows where a climb is and, while a panel reads, who is reading; redrawn in place."""
 
-    def __init__(self, progress: ClimbProgress):
+    def __init__(
+        self, progress: ClimbProgress, usage: UsageWindow, prices: TokenPrices | None
+    ):
         self._progress = progress
+        self._cost = CostLine(usage, prices)
         self._started = time.monotonic()
         self._placeholder = st.empty()
 
@@ -591,6 +645,7 @@ class ClimbProgressView:
                 f"**{stage}** · {snapshot.phase} · {snapshot.versions_read} keer door "
                 f"een panel gelezen · {Duration(time.monotonic() - self._started).text()}"
             )
+            self._cost.draw()
             if snapshot.timings is not None and snapshot.panel is not None:
                 PanelProgress(snapshot.timings, snapshot.panel, with_call=False).draw(
                     only_busy=True
@@ -610,7 +665,8 @@ class ClimbResultView:
         st.caption(
             f"Selectiepanel {settings.panel.label} · hold-outpanel {settings.holdout.label} · "
             f"{settings.provider.label} · {Duration(result.elapsed_seconds).text()} · "
-            f"{result.usage['model_calls']} modelaanroepen · alles staat in {result.folder}"
+            f"{UsageText(result.usage, settings.provider.prices).text()} · "
+            f"alles staat in {result.folder}"
         )
         self._render_outcome()
         self._render_trajectory()
@@ -618,8 +674,9 @@ class ClimbResultView:
             self._render_best_letter()
             self._render_holdout(result.holdout)
         self._render_versions()
-        with st.expander("Feiten die elke herschrijving moest behouden"):
-            st.markdown("\n".join(f"- {fact}" for fact in result.required_facts))
+        if result.required_facts:
+            with st.expander("Feiten die elke herschrijving moest behouden"):
+                st.markdown("\n".join(f"- {fact}" for fact in result.required_facts))
 
     def _render_outcome(self):
         result = self._result
@@ -723,6 +780,13 @@ class ClimbResultView:
                 key="download_best_letter",
             )
         added = best.fact_check.from_sources if best.fact_check is not None else []
+        if not self._result.settings.fact_check:
+            st.warning(
+                "De feitencontrole stond uit. Deze herschrijving kan feiten zijn "
+                "kwijtgeraakt of hebben toegevoegd. Controleer de brief voordat u hem "
+                "gebruikt.",
+                title="Feiten niet gecontroleerd",
+            )
         if added:
             st.warning(
                 "\n".join(f"- {fact.fact} (bron: {fact.source})" for fact in added),
@@ -806,11 +870,10 @@ class ClimbResultView:
 
     def _version_row(self, version: LetterVersion) -> dict[str, object]:
         means = version.evaluation.means() if version.evaluation is not None else {}
-        facts = version.fact_check is not None and version.fact_check.passed()
         return {
             "Versie": version.label,
             "Nadruk": version.focus,
-            "Feiten": "behouden" if facts else "afgekeurd",
+            "Feiten": FactCheckLabel.of(version.fact_check),
             "Uitkomst": "aangenomen" if version.accepted else version.rejection,
         } | {metric.label: means.get(metric.key) for metric in Metrics.ALL}
 

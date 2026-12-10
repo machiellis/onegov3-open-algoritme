@@ -1,11 +1,15 @@
 """Improves a letter step by step, keeping a rewrite only when a panel reads it better.
 
 A climb starts with the panel reading the original letter. Each round rewrites the
-best letter so far a few times, each time with a different focus and based on what
-the panel ran into. A rewrite that lost or invented a fact is dropped; the others
-are read by the same panel. A rewrite replaces the best letter only when a
-Mann-Whitney test says the panel scored it significantly better on at least one
-measure and worse on none.
+best letter so far, once by default, each time with a different focus and based on
+what the panel ran into, and the same panel reads the rewrite. A rewrite replaces
+the best letter only when a Mann-Whitney test says the panel scored it significantly
+better on at least one measure and worse on none.
+
+The fact check is off by default. When it is on, a rewrite that lost a fact of the
+original, or added one that is in neither the original nor a source passage, is
+dropped before the panel reads it. Without it nothing guards the content of a
+rewrite: citizens cannot tell an invented deadline from a real one.
 
 Because the best letter is picked on the selection panel, its scores there flatter
 it. A climb therefore ends with other citizens, the hold-out panel, reading the
@@ -28,7 +32,6 @@ from typing import Any, ClassVar
 
 import numpy
 from scipy.stats import DegenerateDataWarning
-from tinytroupe import clients as tinytroupe_clients
 from tinytroupe.agent.memory import SemanticMemory
 from tinytroupe.enrichment.tiny_styler import TinyStyler
 from tinytroupe.experimentation.statistical_tests import StatisticalTester
@@ -42,6 +45,7 @@ from burgersim.panels import Panel, PanelLoader
 from burgersim.providers import Provider, Providers
 from burgersim.runlog import RunLog, RunTimings, logger
 from burgersim.troupe import FindingGroups, PersonaReaction, Troupe
+from burgersim.usage import TokenUsage, UsageText, UsageWindow
 
 
 class ClimbSettingsError(Exception):
@@ -354,6 +358,16 @@ class FactCheck:
         if self.invented:
             parts.append("toegevoegd zonder bron: " + "; ".join(self.invented))
         return "Feitencontrole: " + " | ".join(parts)
+
+
+class FactCheckLabel:
+    """Says in one word what the fact check made of a version."""
+
+    @staticmethod
+    def of(check: FactCheck | None) -> str:
+        if check is None:
+            return "niet gecontroleerd"
+        return "behouden" if check.passed() else "afgekeurd"
 
 
 class RequiredFacts:
@@ -857,9 +871,11 @@ class ClimbSettings:
     # Sources for the "missing information" rewrite; may be empty.
     knowledge: KnowledgeBase
     rounds: int = 4
-    candidates: int = 3
+    candidates: int = 1
     alpha: float = 0.05
     patience: int = 2
+    # Off: a rewrite goes to the panel whatever it lost or added.
+    fact_check: bool = False
 
     def __post_init__(self):
         if not self.letter.strip():
@@ -909,8 +925,8 @@ class ClimbCost:
         tests = self.reading_tests()
         return (
             f"Hooguit {tests} leestests: de nulmeting ({selection} burgers), "
-            f"{settings.rounds} rondes van {settings.candidates} kandidaten × {selection} "
-            f"burgers, en de eindtoets (2 × {len(settings.holdout.personas)} burgers). "
+            f"{settings.rounds} × {settings.candidates} herschrijvingen door {selection} "
+            f"burgers gelezen, en de eindtoets (2 × {len(settings.holdout.personas)} burgers). "
             f"Dat zijn ongeveer {tests * self.CALLS_PER_READING_TEST} modelaanroepen "
             f"en ruwweg {self.minutes()} minuten; een climb stopt eerder als rondes "
             "niets opleveren."
@@ -958,7 +974,7 @@ class ClimbResult:
     holdout: HoldoutResult | None
     folder: Path
     # Model calls and tokens of this process during the climb.
-    usage: dict[str, int]
+    usage: TokenUsage
 
     @property
     def improved(self) -> bool:
@@ -1047,6 +1063,11 @@ class ClimbSummary:
     """Writes the result of a climb as a Markdown report."""
 
     READER_TYPE_FIELD = "lezerstype"
+    NOT_CHECKED = (
+        "Niet gecontroleerd: de feitencontrole stond uit. Een herschrijving kan "
+        "feiten zijn kwijtgeraakt of hebben toegevoegd. Controleer de brief voordat "
+        "u hem gebruikt."
+    )
     SHARED_READERS = (
         "Let op: het hold-outpanel deelt burgers met het selectiepanel, dus de "
         "eindtoets is geen onafhankelijke bevestiging."
@@ -1058,6 +1079,7 @@ class ClimbSummary:
     def text(self) -> str:
         result = self._result
         settings = result.settings
+        usage = UsageText(result.usage, settings.provider.prices)
         sections = [
             f"# Climb {result.run_id}",
             "\n".join(
@@ -1070,15 +1092,13 @@ class ClimbSummary:
                     f"- Selectiepanel: {settings.panel.label}",
                     f"- Hold-outpanel: {settings.holdout.label}",
                     f"- Bronnen: {settings.knowledge.describe()}",
+                    f"- Feitencontrole: {'aan' if settings.fact_check else 'uit'}",
                     f"- Doel van de brief: {settings.purpose}",
                     (
                         f"- Rondes: {settings.rounds}, kandidaten per ronde: "
                         f"{settings.candidates}, alpha: {settings.alpha}"
                     ),
-                    (
-                        f"- Modelaanroepen: {result.usage['model_calls']}, tokens: "
-                        f"{result.usage['total_tokens']}"
-                    ),
+                    f"- Modelgebruik: {usage.text()} ({usage.breakdown()})",
                 ]
             ),
             "## Uitkomst",
@@ -1121,6 +1141,8 @@ class ClimbSummary:
             )
         if not result.settings.independent_holdout:
             lines.append(self.SHARED_READERS)
+        if not result.settings.fact_check:
+            lines.append(self.NOT_CHECKED)
         return " ".join(lines)
 
     def _trajectory(self) -> str:
@@ -1146,11 +1168,7 @@ class ClimbSummary:
         return self._table(header, rows) if rows else "Er zijn geen kandidaten gemaakt."
 
     def _version_row(self, version: LetterVersion) -> list[str]:
-        facts = (
-            "behouden"
-            if version.fact_check and version.fact_check.passed()
-            else "afgekeurd"
-        )
+        facts = FactCheckLabel.of(version.fact_check)
         outcome = "aangenomen" if version.accepted else (version.rejection or "")
         by_metric = {
             comparison.metric: comparison for comparison in version.comparisons
@@ -1228,6 +1246,8 @@ class ClimbSummary:
         }
 
     def _added_facts(self) -> str:
+        if not self._result.settings.fact_check:
+            return self.NOT_CHECKED
         check = self._result.best.fact_check
         if check is None or not check.from_sources:
             return "Geen."
@@ -1347,20 +1367,6 @@ class ClimbArchive:
         }
 
 
-class ModelUsage:
-    """Counts the model calls and tokens of this process between start and now."""
-
-    def __init__(self):
-        self._start = self._stats()
-
-    def so_far(self) -> dict[str, int]:
-        now = self._stats()
-        return {key: now[key] - self._start[key] for key in now}
-
-    def _stats(self) -> dict[str, int]:
-        return tinytroupe_clients.client().get_cost_stats()
-
-
 class HillClimber:
     """Runs a climb: baseline, rounds of rewrites, and the final test on the hold-out panel."""
 
@@ -1380,7 +1386,7 @@ class HillClimber:
         settings = self._settings
         started_at = datetime.now()
         started = time.monotonic()
-        usage = ModelUsage()
+        usage = UsageWindow()
         archive = ClimbArchive(self._run_id)
         logger.info(
             "[%s] Climb gestart: panel %s, hold-out %s, %s, %d rondes, %d kandidaten. %s",
@@ -1430,7 +1436,7 @@ class HillClimber:
             started_at=started_at,
             elapsed_seconds=time.monotonic() - started,
             settings=settings,
-            required_facts=facts.facts,
+            required_facts=facts.facts if facts is not None else [],
             original=original,
             versions=versions,
             best=best,
@@ -1440,17 +1446,26 @@ class HillClimber:
             usage=usage.so_far(),
         )
         archive.finish(result)
-        logger.info("[%s] Climb klaar: %s", self._run_id, archive.folder)
+        logger.info(
+            "[%s] Climb klaar: %s · %s",
+            self._run_id,
+            UsageText(result.usage, settings.provider.prices).text(),
+            archive.folder,
+        )
         return result
 
-    def _prepare(self) -> tuple[RequiredFacts, SourceLibrary]:
-        self._progress.phase(0, "feiten van de oorspronkelijke brief bepalen")
-        with Troupe.model_session(self._settings.provider, use_cache=False):
-            facts = RequiredFacts.extract(self._settings.letter)
-            if not self._settings.knowledge.is_empty():
+    def _prepare(self) -> tuple[RequiredFacts | None, SourceLibrary]:
+        """The facts to keep, or None when the fact check is off, and the sources."""
+        settings = self._settings
+        facts = None
+        with Troupe.model_session(settings.provider, use_cache=False):
+            if settings.fact_check:
+                self._progress.phase(0, "feiten van de oorspronkelijke brief bepalen")
+                facts = RequiredFacts.extract(settings.letter)
+                logger.info("[%s] %d vereiste feiten.", self._run_id, len(facts.facts))
+            if not settings.knowledge.is_empty():
                 self._progress.phase(0, "bronnen indexeren")
-            sources = SourceLibrary.build(self._settings.knowledge)
-        logger.info("[%s] %d vereiste feiten.", self._run_id, len(facts.facts))
+            sources = SourceLibrary.build(settings.knowledge)
         return facts, sources
 
     def _read(
@@ -1466,7 +1481,7 @@ class HillClimber:
         self,
         round_number: int,
         best: LetterVersion,
-        facts: RequiredFacts,
+        facts: RequiredFacts | None,
         sources: SourceLibrary,
         archive: ClimbArchive,
     ) -> list[LetterVersion]:
@@ -1480,17 +1495,18 @@ class HillClimber:
             letter, check = self._rewrite(
                 round_number, number, focus, best.letter, findings, facts, sources
             )
+            rejected = check is not None and not check.passed()
             version = LetterVersion(
                 round=round_number,
                 candidate=number,
                 focus=focus.label,
                 letter=letter,
                 fact_check=check,
-                rejection=None if check.passed() else check.rejection(),
+                rejection=check.rejection() if rejected else None,
             )
             # Before the panel reads, so the letter is kept when the reading fails.
             archive.record(version)
-            if check.passed():
+            if not rejected:
                 evaluation = self._read(
                     round_number, f"kandidaat {number}", letter, settings.panel
                 )
@@ -1510,14 +1526,14 @@ class HillClimber:
         focus: RewriteFocus,
         best_letter: str,
         findings: PanelFindings,
-        facts: RequiredFacts,
+        facts: RequiredFacts | None,
         sources: SourceLibrary,
-    ) -> tuple[str, FactCheck]:
-        """A rewrite of the best letter and what the fact check found in it."""
+    ) -> tuple[str, FactCheck | None]:
+        """A rewrite of the best letter and, when facts are checked, what the check found."""
         settings = self._settings
+        step = "herschrijven" if facts is None else "herschrijven en feiten controleren"
         self._progress.phase(
-            round_number,
-            f"herschrijven en feiten controleren: kandidaat {number} ({focus.label})",
+            round_number, f"{step}: kandidaat {number} ({focus.label})"
         )
         with Troupe.model_session(settings.provider, use_cache=False):
             passages = (
@@ -1528,7 +1544,11 @@ class HillClimber:
             letter = self._rewriter.rewrite(
                 best_letter, settings.purpose, focus, findings, passages
             )
-            check = facts.check(settings.letter, letter, passages)
+            check = (
+                facts.check(settings.letter, letter, passages)
+                if facts is not None
+                else None
+            )
         return letter, check
 
     def _holdout(
@@ -1589,6 +1609,7 @@ class ClimbCli:
             candidates=arguments.candidates,
             alpha=arguments.alpha,
             patience=arguments.patience,
+            fact_check=arguments.fact_check,
         )
         print(ClimbCost(settings).text())
         result = HillClimber(settings).run()
@@ -1630,9 +1651,14 @@ class ClimbCli:
             help="bronbestanden of mappen daarmee, voor ontbrekende informatie",
         )
         parser.add_argument("--rounds", type=int, default=4)
-        parser.add_argument("--candidates", type=int, default=3)
+        parser.add_argument("--candidates", type=int, default=1)
         parser.add_argument("--alpha", type=float, default=0.05)
         parser.add_argument("--patience", type=int, default=2)
+        parser.add_argument(
+            "--fact-check",
+            action="store_true",
+            help="keur een herschrijving af die feiten kwijtraakt of zonder bron toevoegt",
+        )
         return parser
 
 
